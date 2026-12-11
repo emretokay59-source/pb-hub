@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Private Banking Hub</title>
-<meta name="description" content="Persönliches Private-Banking-Dashboard: Tagesbriefing, Marktkacheln mit Kurschart, Tops und Flops, Deka-Einschätzungen, Beratungsfolien mit Rechnern und Nachrichten-Archiv.">
+<meta name="description" content="Persönliches Private-Banking-Dashboard: Tagesbriefing, Marktkacheln mit Kurschart, Tops und Flops, Deka-Einschätzungen, Beratungsfolien, Nachrichten-Archiv, Wissenshandbuch, Lernakademie und Fachassistent.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="PB Hub">
@@ -215,14 +215,26 @@ input[type=range]{width:100%;accent-color:var(--red);height:28px;border:0;backgr
 .steps button[aria-pressed=true]{border-color:var(--red)}.steps button[aria-pressed=true] i{background:var(--red);color:#fff}
 .deck:fullscreen{border-radius:0;display:flex;flex-direction:column;background:var(--card)}
 .deck:fullscreen .track{flex:1}.deck:fullscreen .slide{min-height:0;padding:5vw 7vw;font-size:120%}
- 
+
+.teil{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 20px;margin-bottom:10px}
+.teil summary{cursor:pointer;font-weight:600;font-size:18px;min-height:44px;display:flex;align-items:center}
+.kap{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border:0;border-bottom:1px solid var(--line);cursor:pointer;background:none;width:100%;text-align:left;min-height:44px}
+.st{font-size:13px;white-space:nowrap}.st.freigegeben{color:var(--up);font-weight:600}.st.entwurf{color:var(--red)}
+.doc h1,.doc h2{font-size:22px;margin-top:1.2em}.doc h3{font-size:18px;margin-top:1em}.doc p,.doc li{max-width:70ch}
+.note{border:1px solid var(--red);color:var(--red);border-radius:8px;padding:8px 12px;font-size:14px}
+.q{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin-bottom:10px}
+.opt{display:block;width:100%;text-align:left;min-height:44px;margin:6px 0;padding:10px 14px;border:1px solid var(--line);border-radius:8px;background:none;cursor:pointer}
+.opt.ok{border-color:var(--up);background:color-mix(in srgb,var(--up) 10%,transparent)}.opt.bad{border-color:var(--red)}
+.chat{display:flex;flex-direction:column;gap:12px;margin:16px 0}
+.msgc{max-width:780px;padding:12px 16px;border-radius:12px;white-space:pre-wrap}
+.msgc.u{align-self:flex-end;background:var(--ink);color:var(--bg)}.msgc.a{background:var(--card);border:1px solid var(--line)}
 </style>
 </head>
 <body>
 <header><div class="wrap hd">
   <div class="logo"><i></i>Private Banking Hub</div>
   <nav id="nav">
-    <a href="#dashboard">Heute</a><a href="#folien">Beratungsfolien</a><a href="#nachrichten">Nachrichten</a>
+    <a href="#dashboard">Heute</a><a href="#folien">Beratungsfolien</a><a href="#nachrichten">Nachrichten</a><a href="#handbuch">Handbuch</a><a href="#lernen">Lernen</a><a href="#assistent">Assistent</a>
   </nav>
   <div class="lens" role="group" aria-label="Ansicht"><button id="ls-b" aria-pressed="true">Berater</button><button id="ls-k" aria-pressed="false">Kunde</button></div>
 </div></header>
@@ -253,6 +265,9 @@ input[type=range]{width:100%;accent-color:var(--red);height:28px;border:0;backgr
     <aside style="display:grid;gap:16px;align-content:start">
       <div class="card" id="d-deka" hidden></div>
       <div class="card"><h3>Nächste Termine</h3><div id="d-termine" class="small mute">Keine Termine hinterlegt.</div></div>
+      <div class="card nur-berater"><h3>Lernfortschritt</h3><div id="d-lern" class="small"></div></div>
+      <div class="card nur-berater"><h3>Frag den Assistenten</h3>
+        <form id="d-ask" class="row"><input id="d-q" style="flex:1;min-height:44px;padding:8px 12px" placeholder="z. B. Pflichtteil bei Schenkung"><button class="btn">Fragen</button></form></div>
     </aside>
   </div>
 </section>
@@ -276,12 +291,47 @@ input[type=range]{width:100%;accent-color:var(--red);height:28px;border:0;backgr
   </div>
   <div id="n-out"></div>
 </section>
+
+<section class="view" id="v-handbuch">
+  <div id="h-list">
+    <h2>Wissenshandbuch</h2>
+    <p class="mute">10 Teile, <span id="h-count"></span> Einheiten. Kapitel antippen, um es in Claude erarbeiten zu lassen oder dazu zu üben.</p>
+    <input id="h-such" placeholder="Kapitel suchen" style="width:100%;min-height:44px;padding:8px 12px;margin:8px 0 12px">
+    <div id="h-teile"></div>
+  </div>
+  <div id="h-kap" hidden></div>
+</section>
+
+<section class="view" id="v-lernen">
+  <h2>Lernakademie</h2>
+  <p class="mute">Höchstens 20 Minuten am Tag. Versäumte Tage erzeugen keinen Rückstand. Das Training läuft in Claude; Fortschritt und Wiederholungsplan speichert dieses Gerät.</p>
+  <div class="row" style="margin:12px 0 20px">
+    <select id="l-thema" style="flex:1;min-height:44px;padding:6px 10px"></select>
+    <select id="l-stufe" style="min-height:44px;padding:6px 10px">
+      <option value="1">Stufe 1 · Grundlagen</option><option value="2">Stufe 2 · Anwenden und rechnen</option><option value="3">Stufe 3 · Vermögenssituationen analysieren</option><option value="4">Stufe 4 · Beratung beherrschen</option></select>
+    <button class="btn" id="l-start">Training starten</button>
+  </div>
+  <div class="small mute" id="l-zeit"></div>
+  <div id="l-out"></div>
+</section>
+
+<section class="view" id="v-assistent">
+  <h2>KI-Assistent</h2>
+  <p class="mute">Allgemeine Fachinformation, keine individuelle Rechts-, Steuer- oder Anlageberatung. Keine echten Kundendaten eingeben. Die Frage wird in Claude geöffnet.</p>
+  <label class="small row"><input type="checkbox" id="a-ctx" checked> Aktuelles Briefing als Kontext mitgeben</label>
+  <div class="chat" id="a-chat"></div>
+  <form id="a-form" class="row"><textarea id="a-in" rows="2" style="flex:1;padding:10px" placeholder="Fachfrage, Fallstudie oder Gesprächsvorbereitung"></textarea><button class="btn" id="a-send">In Claude fragen</button></form>
+  <p class="small mute" id="a-hint"></p>
+</section>
 </main>
 
 <nav class="tabbar" id="tabbar" aria-label="App-Navigation">
   <a href="#dashboard"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Heute</a>
   <a href="#folien"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M7 13l3-3 3 2 4-4"/></svg>Folien</a>
   <a href="#nachrichten"><svg viewBox="0 0 24 24"><path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 8h3v9a2 2 0 0 1-2 2M8 9h5M8 13h5"/></svg>News</a>
+  <a href="#handbuch"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19V5M9 7h6"/></svg>Wissen</a>
+  <a href="#lernen"><svg viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5"/></svg>Lernen</a>
+  <a href="#assistent"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg>Fragen</a>
 </nav>
 <dialog id="mk"><div class="dlg" id="mk-in"></div></dialog>
 <footer class="wrap small mute" style="padding-bottom:32px">Persönliches Lern- und Informationssystem. Kein Angebot und keine Seite der Sparkasse oder der Deka. Deka-Einschätzungen werden mit Quelle und Datum wiedergegeben. Keine Kundendaten eingeben.</footer>
@@ -315,11 +365,31 @@ const KATS=[
  {k:'Banken, Sparkassen und Regionales',s:'Banken & Region',re:/bank|sparkass|region/i}];
 const katIdx=t=>{for(let i=0;i<KATS.length;i++)if(KATS[i].re.test(t||''))return i;return -1};
 
+const TEILE=[
+['I','Grundlagen des Private Banking',['Definition, Geschäftsmodell und Entwicklung','Kundensegmente und Vermögensklassen','Anforderungen vermögender Privatkunden','Ganzheitliche Vermögensberatung','Vermögensbilanz und Vermögensstrukturanalyse','Kundenpsychologie und Kommunikation','Beratungsprozess und Kundenbindung']],
+['II','Vermögensmanagement und Kapitalanlage',['Kapitalmarkttheorie','Aktien und Aktienanalyse','Anleihen und Rentenstrategien','Investmentfonds und ETFs','Zertifikate und strukturierte Produkte','Alternative Investments','Portfolioaufbau und Asset Allocation','Diversifikation und Risikomanagement','Vermögensverwaltungsstrategien','Liquiditätsmanagement','Performance- und Vermögenscontrolling','Behavioral Finance']],
+['III','Generationenmanagement und Erbrecht',['Deutsches Erbrecht','Gesetzliche Erbfolge','Testamente und Erbverträge','Pflichtteilsrecht','Erbengemeinschaften','Schenkungen und vorweggenommene Erbfolge','Nießbrauch und Wohnrechte','Erbschaft- und Schenkungsteuer','Generationenübergreifende Vermögensübertragung','Internationales Erbrecht','Nachlassplanung und Nachlassabwicklung']],
+['IV','Immobilienmanagement für Privatkunden',['Immobilien als Kapitalanlage','Immobilienbewertung','Immobilienfinanzierung','Eigen- und Fremdkapitalstrategien','Mietrendite und Investitionsrechnung','Steuerliche Behandlung von Immobilien','Immobilienportfolios und Diversifikation','Immobilienübertragung und Erbschaft','Immobilien im Ruhestand','Private Immobiliengesellschaften']],
+['V','Vorsorge und Ruhestandsplanung',['Gesetzliche Rentenversicherung','Betriebliche Altersversorgung aus Sicht der Privatperson','Private Altersvorsorge','Basisrente und Riester','Fondsgebundene Altersvorsorge','Individuelle Ruhestandsplanung','Entnahmestrategien aus Privatvermögen','Inflations- und Langlebigkeitsrisiko','Hinterbliebenenversorgung','Kapitalverzehr oder Kapitalerhalt']],
+['VI','Steuerliches Vermögensmanagement',['Grundlagen der Einkommensteuer','Abgeltungsteuer und Kapitalerträge','Verlustverrechnung und Verlustbescheinigung','Sparer-Pauschbetrag und Freistellungsauftrag','Investmentsteuerrecht','Immobilienbesteuerung','Erbschaft- und Schenkungsteuer (Verweis auf III.8)','Steuerliche Behandlung von Schenkungen (Verweis auf III.6)','Internationale Steueraspekte','Rechtlich zulässige steuerliche Gestaltung']],
+['VII','Stiftungen und private Vermögensstrukturen',['Stiftungsrecht','Gemeinnützige Stiftungen','Familienstiftungen','Stiftungsvermögen und Anlagerichtlinien','Private Familiengesellschaften','Vermögensübertragung und Vermögensschutz','Private Holdingstrukturen','Haftungs- und Nachfolgerisiken']],
+['VIII','Recht, Regulierung und Compliance',['WpHG und MiFID II','Geeignetheits- und Angemessenheitsprüfung','Beratungs- und Dokumentationspflichten','Geldwäscheprävention','Datenschutz und Bankgeheimnis','Interessenkonflikte','Verbraucherschutz','Haftung in der Anlageberatung','ESG-Nachhaltigkeitspräferenzen','Aktuelle regulatorische Veränderungen']],
+['IX','Private Banking der Sparkasse Nördliche Oberpfalz',['Struktur und Positionierung des Private Banking','Private-Banking-Angebote','Vermögensverwaltung','Generationenmanagement','Private Immobilienberatung','Ruhestandsberatung','Zusammenarbeit mit Spezialisten für Privatkunden','Regionale Besonderheiten und Kundenpotenziale']],
+['X','Praxisakademie',['Privatvermögen von 250.000 Euro','Privatvermögen von 500.000 Euro','Familienvermögen von 1 Million Euro','Familienvermögen von 3 Millionen Euro','Erbschaft von 1 Million Euro','Immobilienübertragung an Kinder','Ruhestandsplanung eines Ehepaars','Immobilienportfolio mit mehreren Mietobjekten','Komplexe private Vermögensstrukturen','Anspruchsvolle Kundengespräche']]];
+const KAP=[];TEILE.forEach(([t,tn,ks])=>ks.forEach((k,i)=>KAP.push({id:t+'-'+(i+1),teil:t,teilName:tn,nr:t+'.'+(i+1),titel:k})));
+$('#h-count').textContent=KAP.length;
 
-let briefings=[];
+const REGELN='Du bist ein erfahrener Private-Banking-Fachexperte in Deutschland (Zielgruppe: vermögende Privatkunden und Familien, keine Firmenkunden). Regeln: fachliche Richtigkeit vor Vollständigkeit; erfinde keine Gesetze, Paragraphen, Steuerwerte, Freibeträge oder Produktkonditionen; markiere jeden konkreten Zahlenwert und jede Frist mit [prüfen: Rechtsstand], wenn du sie nicht sicher kennst; trenne Fakten und Einschätzungen; nenne den Rechtsstand; keine individuelle Rechts-, Steuer- oder Anlageberatung; keine pauschalen Produktempfehlungen; zu internen Angeboten der Sparkasse Nördliche Oberpfalz machst du keine Annahmen. Antworte auf Deutsch, professionell und verständlich.';
+
+let briefings=[],kapDocs={},prog={themen:{},tage:{}};
+try{prog=Object.assign(prog,JSON.parse(localStorage.getItem('pbh-prog')||'{}'))}catch(e){}
+/* Übergabe an Claude: öffnet die Claude-App bzw. claude.ai mit fertigem Auftrag */
+const MAXQ=7000;
+function claudeOeffnen(p){const a=document.createElement('a');a.href='https://claude.ai/new?q='+encodeURIComponent(p.slice(0,MAXQ));a.target='_blank';a.rel='noopener';document.body.append(a);a.click();a.remove()}
+async function kopieren(p,el){try{await navigator.clipboard.writeText(p);if(el)el.textContent='Auftrag kopiert. In Claude einfügen.'}catch(e){if(el)el.textContent='Kopieren nicht möglich.'}}
 
 /* Routing */
-const VIEWS=['dashboard','folien','nachrichten'];
+const VIEWS=['dashboard','folien','nachrichten','handbuch','lernen','assistent'];
 function route(){const h=location.hash.slice(1);const v=VIEWS.includes(h)?h:'dashboard';
   VIEWS.forEach(x=>$('#v-'+x).classList.toggle('on',x===v));
   document.querySelectorAll('#nav a,#tabbar a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));
@@ -566,6 +636,82 @@ $('#f-deck').addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.tar
 $('#f-full').onclick=async()=>{const d=$('#f-deck');try{if(document.fullscreenElement)await document.exitFullscreen();else await d.requestFullscreen()}catch(e){$('#f-full').textContent='Vollbild nicht verfügbar'}};
 document.addEventListener('fullscreenchange',()=>{$('#f-full').textContent=document.fullscreenElement?'Beenden':'Präsentieren'});
 
+/* Handbuch */
+function md(s){const L=esc(s).split('\n');let h='',list=false;
+  for(const l of L){const t=l.trim();if(/^[-*] /.test(t)){if(!list){h+='<ul>';list=true}h+='<li>'+inl(t.slice(2))+'</li>';continue}
+    if(list){h+='</ul>';list=false}
+    if(/^#{1,3} /.test(t)){const n=t.match(/^#+/)[0].length;h+=`<h${n+1}>${inl(t.replace(/^#+ /,''))}</h${n+1}>`}else if(t)h+='<p>'+inl(t)+'</p>'}
+  return h+(list?'</ul>':'')}
+function inl(s){return s.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\[prüfen([^\]]*)\]/g,'<mark>[prüfen$1]</mark>')}
+function status(k){const d=kapDocs[k.id];if(!d)return['geplant',''];if(d.entwurf&&!d.inhalt)return['Entwurf zur Freigabe','entwurf'];if(d.entwurf)return['v'+d.version+' · neuer Entwurf','entwurf'];return['v'+d.version+' · freigegeben','freigegeben']}
+function renderTeile(){const q=$('#h-such').value.trim().toLowerCase();
+  $('#h-teile').innerHTML=TEILE.map(([t,tn])=>{const ks=KAP.filter(k=>k.teil===t&&(!q||k.titel.toLowerCase().includes(q)));if(!ks.length)return'';
+    const fr=ks.filter(k=>kapDocs[k.id]&&kapDocs[k.id].inhalt).length;
+    return `<details class="teil"${q?' open':''}><summary>Teil ${t} · ${esc(tn)} <span class="mute small" style="margin-left:auto">${fr}/${ks.length}</span></summary>${ks.map(k=>{const [s,c]=status(k);return `<button class="kap" data-k="${k.id}"><span>${k.nr} ${esc(k.titel)}</span><span class="st ${c}">${esc(s)}</span></button>`}).join('')}</details>`}).join('')}
+$('#h-such').addEventListener('input',renderTeile);
+$('#h-teile').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)openKap(b.dataset.k)});
+function kapPrompt(k){const d=kapDocs[k.id]||{};
+  return REGELN+`\n\nSchreibe das Handbuchkapitel "${k.nr} ${k.titel}" (Teil ${k.teil}: ${k.teilName}) für ein Private-Banking-Handbuch auf hohem fachlichem Niveau, praxisnah. Genau diese zehn Abschnitte als Überschriften: 1. Grundlagen und Definition, 2. Fachliche Vertiefung, 3. Rechtliche Grundlagen, 4. Steuerliche Behandlung, 5. Praxisfälle und Berechnungen (mit erfundenen Personen und nachvollziehbarer Rechnung), 6. Chancen und Risiken, 7. Beratungsfragen und Lösungsansätze, 8. Typische Kundenfragen mit Musterantworten, 9. Wissensüberprüfung (5 Fragen mit Lösungen), 10. Quellen und Prüfdatum (nur Gesetze und Behörden, die du sicher kennst; Prüfdatum: offen).${k.teil==='IX'?' Für diesen Teil: nur allgemein öffentlich Bekanntes, jede Aussage als [öffentlich bestätigt], [Annahme] oder [zu prüfen] kennzeichnen.':''}${d.inhalt?'\n\nBisherige Fassung zum Überarbeiten:\n'+d.inhalt.slice(0,3500):''}`}
+function openKap(id){const k=KAP.find(x=>x.id===id),d=kapDocs[id]||{};
+  $('#h-list').hidden=true;const el=$('#h-kap');el.hidden=false;scrollTo(0,0);
+  el.innerHTML=`<button class="btn ghost" id="k-back">← Alle Kapitel</button>
+  <p class="mute small" style="margin-top:16px">Teil ${k.teil} · ${esc(k.teilName)}</p><h2>${k.nr} ${esc(k.titel)}</h2>
+  ${d.inhalt?`<dl class="kv"><dt>Version</dt><dd>${d.version||0}</dd><dt>Letzte Prüfung</dt><dd>${esc(deDate(d.pruefdatum))||'noch nicht geprüft'}</dd></dl>`:''}
+  <div class="row" style="margin:16px 0"><button class="btn" id="k-claude">${d.inhalt?'In Claude überarbeiten':'In Claude erarbeiten'}</button><button class="btn ghost" id="k-copy">Auftrag kopieren</button><button class="btn ghost" id="k-lern">Dazu üben</button></div>
+  <p class="small mute" id="k-msg">Öffnet Claude (App oder claude.ai) mit dem fertigen Auftrag für dieses Kapitel: zehn Abschnitte, Rechtsstand-Hinweise und Prüfmarkierungen. Das Kapitel entsteht dort.</p>
+  <div class="doc">${d.inhalt?md(d.inhalt):'<div class="empty">Dieses Kapitel ist im Handbuch noch nicht geschrieben.</div>'}</div>
+  ${(d.historie||[]).length?`<h3 style="margin-top:32px">Änderungshistorie</h3><table><tbody>${d.historie.map(h=>`<tr><td class="n">v${esc(h.version)}</td><td>${esc(deDate(h.datum))}</td><td>${esc(h.notiz)}</td></tr>`).join('')}</tbody></table>`:''}`;
+  $('#k-back').onclick=()=>{el.hidden=true;$('#h-list').hidden=false;renderTeile()};
+  $('#k-lern').onclick=()=>{$('#l-thema').value=id;location.hash='lernen'};
+  $('#k-claude').onclick=()=>claudeOeffnen(kapPrompt(k));
+  $('#k-copy').onclick=()=>kopieren(kapPrompt(k),$('#k-msg'));
+}
+/* Lernakademie */
+$('#l-thema').innerHTML='<option value="auto">Thema des Tages (automatisch)</option>'+TEILE.map(([t,tn])=>`<optgroup label="Teil ${t} · ${esc(tn)}">${KAP.filter(k=>k.teil===t).map(k=>`<option value="${k.id}">${k.nr} ${esc(k.titel)}</option>`).join('')}</optgroup>`).join('');
+function minutenHeute(){return Math.round(((prog.tage||{})[heute()]||0)/60)}
+function renderLernStand(){const th=prog.themen||{},ids=Object.keys(th);const m=minutenHeute();
+  $('#l-zeit').textContent=`Heute ${m} von 20 Minuten genutzt.`;
+  const avg=ids.length?Math.round(ids.reduce((s,i)=>s+th[i].score,0)/ids.length):0;
+  const schwach=ids.filter(i=>th[i].score<60).map(i=>KAP.find(k=>k.id===i)).filter(Boolean).slice(0,3);
+  const pct=Math.min(100,Math.round(m/20*100)),C=2*Math.PI*26;
+  $('#d-lern').innerHTML=`<div class="ring"><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="none" stroke="var(--bg)" stroke-width="7"/><circle cx="32" cy="32" r="26" fill="none" stroke="var(--red)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct/100)}" transform="rotate(-90 32 32)"/><text x="32" y="37" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor">${m}′</text></svg><div><b>${m} von 20 Minuten heute</b><br><span class="mute">${ids.length} von ${KAP.length} Themen geübt · Ø ${avg} % richtig</span></div></div><div class="bar" style="margin-top:12px"><i style="width:${Math.round(ids.length/KAP.length*100)}%"></i></div><p class="mute" style="margin-top:8px">Fortschritt im Handbuch${schwach.length?' · Wiederholen: '+schwach.map(k=>esc(k.titel)).join(', '):''}</p>`}
+function autoThema(){const th=prog.themen||{},t=Date.now();
+  const frei=KAP.filter(k=>kapDocs[k.id]&&kapDocs[k.id].inhalt);const pool=frei.length?frei:KAP;
+  const fällig=pool.filter(k=>th[k.id]&&th[k.id].next<=heute()).sort((a,b)=>th[a.id].score-th[b.id].score);
+  return fällig[0]||pool.find(k=>!th[k.id])||pool[Math.floor(t/864e5)%pool.length]}
+let startT=0;
+function lernPrompt(k,stufe){const d=kapDocs[k.id];
+  return REGELN+`\n\nTrainiere mich zum Thema "${k.nr} ${k.titel}" auf Kompetenzstufe ${stufe} von 4 (1 Grundlagen, 2 Anwenden und Rechnen, 3 komplexe Vermögenssituationen analysieren, 4 anspruchsvolle Beratungssituationen). Stelle 6 Multiple-Choice-Fragen mit je 4 Optionen (A bis D), darunter mindestens eine Rechenaufgabe und ein kurzer Beratungsfall mit erfundenen Personen. Nur Inhalte, die du sicher weißt. Stelle immer nur EINE Frage und warte auf meine Antwort; sage dann, ob sie richtig war, erkläre kurz und stelle die nächste Frage. Nenne am Ende mein Ergebnis als "X von 6 richtig" und die zwei wichtigsten Punkte zum Wiederholen.${d&&d.inhalt?' Stütze dich ausschließlich auf dieses freigegebene Handbuchkapitel:\n'+d.inhalt.slice(0,3500):''}`}
+$('#l-start').onclick=()=>{
+  if(minutenHeute()>=20){$('#l-out').innerHTML='<div class="empty">Die 20 Minuten für heute sind erreicht. Morgen geht es weiter.</div>';return}
+  const v=$('#l-thema').value,k=v==='auto'?autoThema():KAP.find(x=>x.id===v),stufe=$('#l-stufe').value;
+  startT=Date.now();claudeOeffnen(lernPrompt(k,stufe));
+  $('#l-out').innerHTML=`<div class="q"><h3 style="margin-top:0">${esc(k.nr)} ${esc(k.titel)} · Stufe ${esc(stufe)}</h3>
+   <p>Das Training läuft in Claude (App oder claude.ai): sechs Fragen, eine nach der anderen. Trage danach hier ein, wie viele du richtig hattest. Daraus berechnet die Akademie, wann das Thema wiederholt wird.</p>
+   <div class="row" id="l-ok">${[0,1,2,3,4,5,6].map(i=>`<button class="btn ghost" data-ok="${i}" style="min-width:52px">${i}</button>`).join('')}</div>
+   <p class="small mute" style="margin-bottom:0">von 6 richtig · <a href="#" id="l-again">Claude erneut öffnen</a></p></div><div id="l-res"></div>`;
+  $('#l-again').onclick=e=>{e.preventDefault();claudeOeffnen(lernPrompt(k,stufe))};
+  $('#l-ok').addEventListener('click',e=>{const b=e.target.closest('[data-ok]');if(!b||$('#l-ok').dataset.d)return;$('#l-ok').dataset.d=1;b.classList.remove('ghost');fertig(k,+b.dataset.ok,6)})};
+function fertig(k,ok,n){const score=Math.round(ok/n*100),sek=Math.round((Date.now()-startT)/1000);
+  const th=Object.assign({},prog.themen),alt=th[k.id];const s=alt?Math.round(alt.score*.4+score*.6):score;
+  const tage=s>=85?14:s>=70?7:s>=50?3:1;const nd=new Date(Date.now()+tage*864e5);
+  th[k.id]={score:s,n:(alt?alt.n:0)+1,last:heute(),next:nd.getFullYear()+'-'+String(nd.getMonth()+1).padStart(2,'0')+'-'+String(nd.getDate()).padStart(2,'0')};
+  const tg=Object.assign({},prog.tage);tg[heute()]=(tg[heute()]||0)+Math.min(sek,1200);
+  prog={themen:th,tage:tg};
+  $('#l-res').innerHTML=`<div class="impuls"><b>${ok} von ${n} richtig (${score} %).</b> Nächste Wiederholung in ${tage} Tag${tage>1?'en':''}.</div>`;
+  renderLernStand();
+  try{localStorage.setItem('pbh-prog',JSON.stringify(prog))}catch(e){}}
+/* Assistent: Frage wird mit Regeln und Briefing-Kontext an Claude übergeben */
+function bubble(cls,t){const d=document.createElement('div');d.className='msgc '+cls;d.textContent=t;$('#a-chat').append(d);return d}
+function assiPrompt(t){const b=briefings[0];
+  const ctx=$('#a-ctx').checked&&b?'\n\nAktuelles Briefing ('+deDate(b.datum)+'): '+JSON.stringify({fazit:b.fazit,deka:b.deka&&b.deka.text,items:(b.items||[]).map(i=>({titel:i.titel,was:i.was,deka:i.deka}))}).slice(0,3000):'';
+  return REGELN+' Du bist mein persönlicher Fachassistent zur Vorbereitung auf meine Tätigkeit als Private-Banking-Berater. Rechne Beispiele nachvollziehbar vor. Bei aktuellen oder veränderlichen Sachverhalten weise darauf hin, dass der Stand zu prüfen ist. Wenn im Briefing eine Deka-Einschätzung steht, kannst du sie mit Quelle und Datum heranziehen.'+ctx+'\n\nMeine Frage: '+t}
+function frage(t){if(!t.trim())return;bubble('u',t);claudeOeffnen(assiPrompt(t));
+  const a=bubble('a','In Claude geöffnet. Die Antwort erscheint dort; dort kannst du auch nachfragen. ');
+  const l=document.createElement('a');l.href='#';l.textContent='Erneut öffnen';l.onclick=e=>{e.preventDefault();claudeOeffnen(assiPrompt(t))};a.append(l)}
+$('#a-form').addEventListener('submit',e=>{e.preventDefault();const t=$('#a-in').value;$('#a-in').value='';frage(t)});
+$('#d-ask').addEventListener('submit',e=>{e.preventDefault();const t=$('#d-q').value;$('#d-q').value='';location.hash='assistent';frage(t)});
+$('#a-hint').textContent='Fragen werden mit diesen Regeln und dem Briefing-Kontext in Claude (App oder claude.ai) geöffnet.';
 
 /* Laden: Daten aus data/*.json, Neuladen beim Zurückkehren in die App */
 const sortB=a=>a.sort((x,y)=>x.datum===y.datum?((x.typ==='freitag')-(y.typ==='freitag')):(x.datum<y.datum?1:-1));
@@ -573,14 +719,15 @@ const holen=p=>fetch(p+'?t='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)th
 let ladeZeit=0,laedt=false,ersterLauf=true;
 async function laden(){if(laedt)return;laedt=true;
   const to=setTimeout(()=>{if(ersterLauf)$('#d-meta').textContent='Laden dauert ungewöhnlich lange …'},10000);
-  try{const [b,k]=await Promise.all([holen('data/briefings.json'),holen('data/kurse.json').catch(()=>({}))]);
+  try{const [b,k,kp]=await Promise.all([holen('data/briefings.json'),holen('data/kurse.json').catch(()=>({})),holen('data/kapitel.json').catch(()=>null)]);
     const nb=sortB(Array.isArray(b)?b:[]);const nk={};Object.keys(k||{}).forEach(id=>{const x=k[id];nk[id]=x;if(x&&x.name)nk[x.name]=x});
-    const neu=JSON.stringify(nb)!==JSON.stringify(briefings);kurse=nk;ladeZeit=Date.now();
-    if(neu||ersterLauf){briefings=nb;if(!$('#mk').open)renderDashboard();renderNews();if(location.hash==='#folien')renderDeck()}}
+    kurse=nk;ladeZeit=Date.now();
+    if(kp&&typeof kp==='object'){kapDocs={};Object.keys(kp).forEach(id=>{const x=kp[id];if(x)kapDocs[x.id||id]=x});renderTeile()}
+    if(ersterLauf||JSON.stringify(nb)!==JSON.stringify(briefings)){briefings=nb;if(!$('#mk').open)renderDashboard();renderNews();if(location.hash==='#folien')renderDeck()}}
   catch(e){if(ersterLauf||!briefings.length)$('#d-meta').textContent='Daten konnten nicht geladen werden. Bitte Verbindung prüfen und später erneut öffnen.'}
   finally{clearTimeout(to);laedt=false;ersterLauf=false}}
-renderDashboard();renderNews();route();laden();
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-ladeZeit>30000)laden()});
+renderDashboard();renderNews();renderTeile();renderLernStand();route();laden();
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){renderLernStand();if(Date.now()-ladeZeit>30000)laden()}});
 addEventListener('pageshow',e=>{if(e.persisted)laden()});
 }
 </script>
