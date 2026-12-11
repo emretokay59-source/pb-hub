@@ -1,0 +1,38 @@
+name: Marktdaten
+on:
+  schedule:
+    - cron: '25 22 * * 1-5'   # nach US-Börsenschluss
+    - cron: '35 5 * * 2-6'    # nach Asien-Schluss, vor dem Morgenbriefing
+    - cron: '5 16 * * 1-5'    # nach Xetra-Schluss (europäische Werte)
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['tools/marktdaten.py', 'tools/indizes.json', '.github/workflows/marktdaten.yml']
+permissions:
+  contents: write
+concurrency:
+  group: marktdaten
+  cancel-in-progress: false
+jobs:
+  holen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Kurse holen
+        run: python3 tools/marktdaten.py
+      - name: Speichern
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/markt.json data/historie
+          if git diff --cached --quiet; then echo "Keine Änderungen"; exit 0; fi
+          git commit -m "Daten: Marktübersicht und Kursverläufe $(date -u +%Y-%m-%d)"
+          for i in 1 2 3 4; do
+            git pull --rebase -X theirs origin main && git push origin HEAD:main && exit 0
+            sleep $((i*10))
+          done
+          exit 1
