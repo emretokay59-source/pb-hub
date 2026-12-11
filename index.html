@@ -64,7 +64,7 @@ body:not(.kunde) .nur-kunde{display:none!important}
 
 .band{background:var(--nacht);color:#fff;border-radius:24px;padding:clamp(22px,4vw,40px);display:grid;gap:20px;grid-template-columns:minmax(0,1fr);position:relative;overflow:hidden;isolation:isolate;box-shadow:0 12px 40px rgba(13,22,64,.25)}
 .band::before{content:"";position:absolute;z-index:-1;width:min(900px,160%);aspect-ratio:3/1;right:-28%;top:-18%;border:2px solid rgba(255,255,255,.13);border-radius:50%;transform:rotate(-18deg)}
-.band::after{content:"";position:absolute;z-index:-1;width:14px;height:14px;border-radius:50%;background:#ff4a2e;box-shadow:0 0 0 6px rgba(255,74,46,.18),0 0 24px 6px rgba(255,74,46,.45);right:clamp(28px,9%,120px);top:clamp(18px,7%,46px)}
+.band::after{content:"";position:absolute;z-index:-1;width:14px;height:14px;border-radius:50%;background:#ff4a2e;box-shadow:0 0 0 6px rgba(255,74,46,.18),0 0 24px 6px rgba(255,74,46,.45);right:clamp(22px,5%,60px);bottom:clamp(20px,6%,40px)}
 @media(min-width:900px){.band{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}}
 .band .meta{font-size:14px;font-weight:600;opacity:.9}
 .band h2{color:#fff;margin:8px 0 12px;font-size:clamp(26px,3.6vw,40px);max-width:24ch}
@@ -190,6 +190,49 @@ dialog::backdrop{background:rgba(10,12,16,.45)}
  h2{font-size:26px}
 }
 
+
+/* Orbit: moderne Ebene */
+.card,.item{box-shadow:0 1px 2px rgba(13,22,64,.04),0 8px 24px -12px rgba(13,22,64,.12);border-radius:20px;transition:transform .2s ease,box-shadow .2s ease,border-color .2s}
+.item:hover{transform:translateY(-2px);box-shadow:0 2px 4px rgba(13,22,64,.06),0 16px 36px -14px rgba(13,22,64,.22)}
+.sect h3{display:flex;align-items:center;gap:8px}.sect h3::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--red);box-shadow:0 0 0 4px var(--soft);flex:none}
+.reveal{opacity:0;transform:translateY(14px);transition:opacity .5s ease,transform .5s ease}.reveal.da{opacity:1;transform:none}
+/* Laufband */
+.ticker{position:relative;overflow:hidden;margin:0 0 14px;border-radius:999px;background:var(--card);border:1px solid var(--line);box-shadow:0 1px 2px rgba(13,22,64,.04);-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.ticker .bahn{display:flex;width:max-content;animation:lauf var(--dauer,60s) linear infinite}
+.ticker:hover .bahn,.ticker.halt .bahn{animation-play-state:paused}
+@keyframes lauf{to{transform:translateX(-50%)}}
+.ticker button{flex:none;display:inline-flex;align-items:baseline;gap:8px;background:none;border:0;padding:9px 16px;cursor:pointer;color:var(--ink);font-size:14px;white-space:nowrap;border-right:1px solid var(--line)}
+.ticker button span{color:var(--mute);font-weight:500}.ticker button b{font-weight:700}.ticker button em{font-style:normal;font-weight:700;font-size:13px}
+.ticker button:hover b{color:var(--red)}
+/* Begrüßung und Stimmung */
+.gruss{font-size:15px;font-weight:600;opacity:.85;margin-bottom:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.stimmung{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:18px;font-size:14px}
+.stimmung .pill{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:6px 14px;font-weight:600;cursor:pointer;color:#fff;white-space:nowrap;font-size:14px}
+.stimmung .pill:hover{background:rgba(255,255,255,.18)}
+.stimmung .skala{width:120px;height:6px;border-radius:3px;background:linear-gradient(90deg,#ff6b6b,#ffd166,#3ddc84);position:relative}
+.stimmung .skala i{position:absolute;top:50%;width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid #0d1640;transform:translate(-50%,-50%);box-shadow:0 0 0 3px rgba(255,255,255,.3);transition:left .8s cubic-bezier(.2,.8,.2,1)}
+/* Kacheln */
+.kpi{border-radius:18px;padding:14px 14px 10px;overflow:hidden;box-shadow:0 1px 2px rgba(13,22,64,.04),0 8px 20px -14px rgba(13,22,64,.2)}
+.kpi::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--line)}
+.kpi.k-up::after{background:var(--up)}.kpi.k-down::after{background:var(--down)}
+.kpi:hover{transform:translateY(-3px);border-color:var(--line);box-shadow:0 2px 4px rgba(13,22,64,.06),0 18px 30px -16px rgba(13,22,64,.35)}
+.kpi .sp{display:block;height:26px;margin:6px -2px 2px}.kpi .sp svg{width:100%;height:26px}
+.kpi em{display:inline-block;padding:1px 8px;border-radius:999px;font-size:13px;margin-top:4px}
+.kpi.k-up em{background:color-mix(in srgb,var(--up) 14%,transparent)}.kpi.k-down em{background:color-mix(in srgb,var(--down) 13%,transparent)}
+/* Themenfilter */
+.filt{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 0 14px;padding-bottom:2px}.filt::-webkit-scrollbar{display:none}
+.filt button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;min-height:36px;font-size:14px;font-weight:600;color:var(--mute);cursor:pointer;transition:all .15s}
+.filt button small{font-weight:700;margin-left:4px;opacity:.7}
+.filt button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.item.weg{display:none}
+/* Tops/Flops-Balken */
+.tfc li{position:relative;z-index:0}.tfc li::before{content:"";position:absolute;z-index:-1;left:-6px;top:2px;bottom:2px;width:calc(var(--w,0) * 1%);border-radius:6px;opacity:.13}
+.tfc li.t-up::before{background:var(--up)}.tfc li.t-down::before{background:var(--down)}
+.tfc{transition:transform .2s,box-shadow .2s}.tfc:hover{transform:translateY(-2px);box-shadow:0 14px 28px -16px rgba(13,22,64,.35)}
+.mu-r{border-radius:12px;transition:background .15s}
+@media(max-width:700px){.stimmung .skala{width:70px}.stimmung{gap:8px;font-size:13px;padding-right:28px}.ticker{margin:0 -16px 12px;border-radius:0;border-left:0;border-right:0}.kpi{flex:0 0 44%}}
+@media (prefers-reduced-motion:reduce){.ticker .bahn{animation:none}.ticker{overflow-x:auto}.reveal{opacity:1;transform:none}}
+
 /* App */
 .rf{flex:none;width:40px;height:40px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;display:grid;place-items:center;color:var(--ink);padding:0}
 .rf svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -274,12 +317,15 @@ input[type=range]{width:100%;accent-color:var(--red);height:28px;border:0;backgr
 <main class="wrap">
 <section class="view" id="v-dashboard">
   <p class="offline" id="offline" hidden></p>
+  <div class="ticker" id="tick" hidden aria-label="Kurse im Laufband"><div class="bahn" id="tick-b"></div></div>
   <div class="band">
     <div>
+      <div class="gruss" id="d-gruss"></div>
       <div class="meta" id="d-meta">Briefing wird geladen …</div>
       <h2 id="d-title">Tagesbriefing</h2>
       <p id="d-fazit" class="nur-berater"></p>
       <p id="d-kunde" class="nur-kunde"></p>
+      <div class="stimmung" id="d-stim" hidden></div>
     </div>
     <div class="side" id="d-side" hidden></div>
   </div>
@@ -299,6 +345,7 @@ input[type=range]{width:100%;accent-color:var(--red);height:28px;border:0;backgr
   <div class="grid">
     <div>
       <div class="sect"><h3 style="margin:0">Die wichtigsten Entwicklungen</h3><a href="#nachrichten" class="small">Archiv →</a></div>
+      <div class="filt" id="d-filt" role="group" aria-label="Nach Thema filtern"></div>
       <div id="d-items"></div>
     </div>
     <aside style="display:grid;gap:16px;align-content:start">
@@ -440,7 +487,7 @@ addEventListener('hashchange',route);
 const TYP={tag:'Tagesrückblick',morgen:'Morgenbriefing',freitag:'Wochenbericht',samstag:'Wochenendanalyse',sonntag:'Sonntagsausblick',eil:'Eilmeldung'};
 function itemHTML(it){
   const q=quellen(it.quellen);
-  return `<article class="item p-${esc(it.prio)}"><div class="tags"><span class="prio ${esc(it.prio)} nur-berater">${esc(it.prio||'INFORMATION')}</span>${it.kategorie?`<span class="chip">${esc(it.kategorie)}</span>`:''}</div>
+  return `<article class="item p-${esc(it.prio)}" data-k="${katIdx(it.kategorie)}"><div class="tags"><span class="prio ${esc(it.prio)} nur-berater">${esc(it.prio||'INFORMATION')}</span>${it.kategorie?`<span class="chip">${esc((KATS[katIdx(it.kategorie)]||{}).s||it.kategorie)}</span>`:''}</div>
   <h3>${esc(it.titel)}</h3>
   <p class="kurz nur-kunde">${esc(it.einfach||it.relevanz||it.was)}</p>
   <p class="nur-berater">${esc(it.was)}</p>
@@ -458,7 +505,7 @@ function renderDashboard(){
   const b=briefings[0];
   if(!b){$('#d-meta').textContent='Noch kein Briefing vorhanden';$('#d-title').textContent='Willkommen bei Orbit';$('#d-fazit').textContent='Sobald das erste Briefing gespeichert ist, erscheinen hier Fazit, Marktkacheln und Meldungen.';$('#d-kunde').textContent=$('#d-fazit').textContent;$('#d-items').innerHTML='';return}
   $('#d-meta').textContent=(TYP[b.typ]||'Briefing')+' · '+deDate(b.datum)+(b.lesezeit?' · '+b.lesezeit+' Min. Lesezeit':'')+(b.aktualisiert?' · aktualisiert '+b.aktualisiert:'');
-  renderTF();renderMU();
+  renderTF();renderMU();setTimeout(einblenden,50);
   $('#d-title').textContent=b.titel||'Tagesbriefing';
   $('#d-fazit').textContent=b.fazit||'';
   $('#d-kunde').textContent=b.kunde||b.fazit||'';
@@ -466,9 +513,10 @@ function renderDashboard(){
   if(kern.length){side.hidden=false;side.innerHTML='<b>Drei Dinge, die man heute wissen sollte</b><ul>'+kern.map(k=>`<li>${esc(k)}</li>`).join('')+'</ul>'}else side.hidden=true;
   const m=b.markt||[];
   $('#d-kpis').innerHTML=m.map((r,i)=>{if(!r.wert&&!r.aenderung)return'';const a=String(r.aenderung||'');const c=/^[−-]/.test(a)?'down':/^\+/.test(a)?'up':'';const has=(r.schlagzeilen||[]).length||r.einfach;
-    return `<button class="kpi" data-m="${i}" aria-label="${esc(r.name)}: Hintergründe anzeigen">${has?'<i class="dot" aria-hidden="true"></i>':''}<span>${esc(r.name)}</span><b>${esc(r.wert||'–')}</b>${a?`<em class="${c}">${esc(a)}</em>`:''}</button>`}).join('');
+    const mw=markt&&markt.werte&&markt.werte[idVon(r.kurs||r.name)];
+    return `<button class="kpi k-${c}" data-m="${i}" aria-label="${esc(r.name)}: Hintergründe anzeigen">${has?'<i class="dot" aria-hidden="true"></i>':''}<span>${esc(r.name)}</span><b>${esc(r.wert||'–')}</b>${a?`<em class="${c}">${esc(a)}</em>`:''}${mw&&mw.spark?`<i class="sp">${spark(mw.spark)}</i>`:''}</button>`}).join('');
   $('#d-kpinote').textContent=(m[0]&&m[0].stand?'Stand: '+m[0].stand+'. ':'')+(m.length?'Kachel antippen für Schlagzeilen und Erklärung.':'');
-  $('#d-items').innerHTML=sortIt(b.items).map(itemHTML).join('');
+  $('#d-items').innerHTML=sortIt(b.items).map(itemHTML).join('');renderFilt();renderExtras();
   const dk=b.deka,el=$('#d-deka');
   const dm=(dk&&dk.meldungen)||[];
   if(dk&&dk.text){el.hidden=false;el.innerHTML=`<h3 style="color:var(--deka)">Deka-Hausmeinung</h3><p style="margin:0 0 8px" class="nur-berater">${esc(dk.text)}</p><p class="nur-kunde" style="margin:0 0 8px">${esc(dk.kunde||dk.text)}</p><p class="small mute" style="margin:0">${esc(dk.stand||'')}${(dk.quellen||[]).length?' · '+quellen(dk.quellen):''}</p>${dm.length?`<h3 style="margin:14px 0 0;font-size:15px">Neue Deka-Mitteilungen</h3><ul class="dkn">${dm.map(n=>`<li><small>${esc(deDate(n.datum))}${n.quelle?' · '+esc(n.quelle):''}</small>${url(n.url)?`<a href="${url(n.url)}">${esc(n.titel)}</a>`:esc(n.titel)}${n.text?`<br><span class="mute">${esc(n.text)}</span>`:''}</li>`).join('')}</ul>`:''}`}else el.hidden=true;
@@ -484,7 +532,8 @@ function tfListen(){const auto=(markt&&markt.topflop)||[],b=briefings[0]||{},br=
   const out=auto.filter(a=>(a.tops||[]).length).map(a=>({index:a.index,id:a.id,auto:a,br:br.find(x=>norm(x.index)===norm(a.index))}));
   br.forEach(x=>{if(!out.find(o=>norm(o.index)===norm(x.index)))out.push({index:x.index,id:idVon(x.kurs||x.index),br:x})});return out}
 function renderTF(){const L=tfListen(),box=$('#d-tfu');if(!L.length){box.hidden=true;return}box.hidden=false;
-  const li=(x,auto)=>`<li><span>${esc(x.name)}</span><em class="${kl(auto?x.aenderung:x.aenderung)}">${esc(pct(x.aenderung))}</em></li>`;
+  const zahl=v=>typeof v==='number'?v:parseFloat(String(v||'').replace('−','-').replace(',','.').replace(/[^0-9.+-]/g,''))||0;
+  const li=(x)=>{const w=Math.min(100,Math.abs(zahl(x.aenderung))/6*100);return `<li class="t-${kl(x.aenderung)}" style="--w:${w.toFixed(0)}"><span>${esc(x.name)}</span><em class="${kl(x.aenderung)}">${esc(pct(x.aenderung))}</em></li>`};
   $('#tfu-l').innerHTML=L.map((t,i)=>{const w=markt&&markt.werte&&t.id&&markt.werte[t.id];const src=t.auto||t.br;const au=!!t.auto;
     const br=au&&t.auto.anzahl?`<div class="br" aria-hidden="true"><i style="width:${t.auto.steigend/t.auto.anzahl*100}%;background:var(--up)"></i><i style="flex:1"></i><i style="width:${t.auto.fallend/t.auto.anzahl*100}%;background:var(--down)"></i></div><div class="sm">${t.auto.steigend} steigen · ${t.auto.fallend} fallen</div>`:'';
     return `<button class="tfc" data-t="${i}" aria-label="${esc(t.index)}: Tops und Flops anzeigen"><div class="h"><b>${esc(t.index)}</b>${w?`<em class="${kl(w.aenderung)}">${esc(pct(w.aenderung))}</em>`:''}</div>${br}
@@ -504,6 +553,37 @@ $('#tfu-l').addEventListener('click',e=>{const k=e.target.closest('[data-t]');if
   const d=$('#mk');if(!d.open){try{d.showModal()}catch(err){d.setAttribute('open','')}}
   $('#mk-x').onclick=()=>d.close();if($('#tf-ch'))$('#tf-ch').onclick=()=>zeigeWert(t.id)});
 
+
+/* Orbit: Laufband, Begrüßung, Stimmung, Filter, Einblenden */
+let filtK='alle';
+function renderFilt(){const b=briefings[0]||{},its=b.items||[],box=$('#d-filt');if(!box)return;
+  const z={};its.forEach(i=>{const k=katIdx(i.kategorie);z[k]=(z[k]||0)+1});const ks=Object.keys(z).map(Number).filter(k=>k>=0).sort((a,b)=>a-b);
+  if(ks.length<2){box.hidden=true;filtK='alle';return}box.hidden=false;if(filtK!=='alle'&&!ks.includes(+filtK))filtK='alle';
+  box.innerHTML=`<button data-f="alle" aria-pressed="${filtK==='alle'}">Alle<small>${its.length}</small></button>`+ks.map(k=>`<button data-f="${k}" aria-pressed="${String(filtK)===String(k)}">${esc(KATS[k].s)}<small>${z[k]}</small></button>`).join('');
+  document.querySelectorAll('#d-items .item').forEach(a=>a.classList.toggle('weg',filtK!=='alle'&&a.dataset.k!==String(filtK)))}
+$('#d-filt').addEventListener('click',e=>{const x=e.target.closest('[data-f]');if(!x)return;filtK=x.dataset.f;renderFilt()});
+function renderTicker(){const box=$('#tick');const W=markt&&markt.werte;if(!W){box.hidden=true;return}
+  const ids=['DAX','MDax','TecDAX','Euro_Stoxx_50','Dow_Jones','SundP_500','Nasdaq_100','Nikkei_225','Hang_Seng','EUR_USD','Gold_EUR','Brent','Bitcoin','US_10J','SDAX','MSCI_World'].filter(i=>W[i]);if(!ids.length){box.hidden=true;return}
+  const one=ids.map(id=>{const w=W[id];const c=w.gruppe==='Zinsen'?(w.wert>w.vortag?'up':w.wert<w.vortag?'down':''):kl(w.aenderung);return `<button data-id="${esc(id)}"><span>${esc(w.name.replace(/ \(.*\)$/,''))}</span><b>${esc(wertTxt(w))}</b><em class="${c}">${esc(chgTxt(w))}</em></button>`}).join('');
+  box.hidden=false;$('#tick-b').innerHTML=one+one.replace(/<button /g,'<button tabindex="-1" aria-hidden="true" ');$('#tick-b').style.setProperty('--dauer',(ids.length*4.5)+'s')}
+$('#tick').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)zeigeWert(b.dataset.id)});
+$('#tick').addEventListener('touchstart',()=>$('#tick').classList.add('halt'),{passive:true});
+$('#tick').addEventListener('touchend',()=>setTimeout(()=>$('#tick').classList.remove('halt'),2500),{passive:true});
+function renderExtras(){const h=new Date().getHours();const g=h<11?'Guten Morgen':h<18?'Guten Tag':'Guten Abend';
+  $('#d-gruss').innerHTML=`<span>${g}</span><span style="opacity:.6">·</span><span>${esc(new Date().toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'}))}</span>`;
+  renderTicker();
+  const W=markt&&markt.werte,box=$('#d-stim');if(!W){box.hidden=true;return}
+  const ak=(markt.gruppen||[]).filter(g=>['Deutschland','Europa','USA','Asien','Welt'].includes(g.name)).flatMap(g=>g.werte).map(i=>W[i]).filter(Boolean);
+  if(ak.length<4){box.hidden=true;return}
+  const plus=ak.filter(w=>w.aenderung>0).length,schnitt=ak.reduce((a,w)=>a+w.aenderung,0)/ak.length;
+  const pos=Math.max(4,Math.min(96,50+schnitt*20));
+  const wort=schnitt<=-1.5?'sehr schwach':schnitt<=-0.4?'schwach':schnitt<0.4?'ausgeglichen':schnitt<1.5?'freundlich':'sehr freundlich';
+  box.hidden=false;box.innerHTML=`<button class="pill" id="stim-b" aria-label="Marktübersicht anzeigen">Stimmung: ${wort} <span class="skala" aria-hidden="true"><i style="left:50%"></i></span></button><span style="opacity:.75">${plus} von ${ak.length} Aktienindizes im Plus · Ø ${esc(pct(Math.round(schnitt*100)/100))}</span>`;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{const i=box.querySelector('.skala i');if(i)i.style.left=pos+'%'}));
+  $('#stim-b').onclick=()=>$('#d-mu').scrollIntoView({behavior:'smooth',block:'start'})}
+const zeigeIO='IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('da');zeigeIO.unobserve(e.target)}}),{rootMargin:'0px 0px -40px 0px'}):null;
+function einblenden(){if(!zeigeIO)return;document.querySelectorAll('#v-dashboard .card,#v-dashboard .item').forEach(el=>{if(!el.classList.contains('reveal')){const r=el.getBoundingClientRect();if(r.top<innerHeight)return;el.classList.add('reveal');zeigeIO.observe(el)}})}
+
 /* Marktübersicht */
 let markt=null,muG='Wichtigste';const histCache={};
 const WICHTIG=['DAX','MDax','TecDAX','SDAX','Euro_Stoxx_50','Stoxx_600','Dow_Jones','SundP_500','Nasdaq_100','MSCI_World','Nikkei_225','EUR_USD','Gold_EUR','Brent','Bitcoin'];
@@ -511,7 +591,7 @@ function idVon(n){if(!n)return null;const k=kurse[n];if(k&&k._id)return k._id;co
 const wertTxt=w=>nf(w.wert,w.dezimalen??2)+(w.einheit==='%'?' %':w.einheit?' '+w.einheit:'');
 const chgTxt=w=>w.gruppe==='Zinsen'?((w.wert-w.vortag)>=0?'+':'−')+nf(Math.abs(w.wert-w.vortag),2)+' Pp.':pct(w.aenderung);
 function spark(v){if(!v||v.length<2)return '<svg></svg>';const lo=Math.min(...v),hi=Math.max(...v),r=hi-lo||1;const c=v[v.length-1]>=v[0]?'var(--up)':'var(--down)';
-  return `<svg viewBox="0 0 64 24" aria-hidden="true"><polyline fill="none" stroke="${c}" stroke-width="1.6" stroke-linejoin="round" points="${v.map((x,i)=>(i/(v.length-1)*62+1).toFixed(1)+','+(22-(x-lo)/r*20).toFixed(1)).join(' ')}"/></svg>`}
+  return `<svg viewBox="0 0 64 24" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="${c}" stroke-width="1.6" vector-effect="non-scaling-stroke" stroke-linejoin="round" points="${v.map((x,i)=>(i/(v.length-1)*62+1).toFixed(1)+','+(22-(x-lo)/r*20).toFixed(1)).join(' ')}"/></svg>`}
 function renderMU(){const box=$('#d-mu');if(!markt||!markt.werte||!Object.keys(markt.werte).length){box.hidden=true;return}box.hidden=false;
   const W=markt.werte,G=[{name:'Wichtigste',werte:WICHTIG.filter(i=>W[i])},...(markt.gruppen||[]).filter(g=>g.werte&&g.werte.length)];
   if(!G.find(g=>g.name===muG))muG=G[0].name;
@@ -845,7 +925,7 @@ async function laden(manuell){if(laedt)return;laedt=true;offline=false;$('#rf').
   try{const [b,k,kp,mj]=await Promise.all([holen('data/briefings.json'),holen('data/kurse.json').catch(()=>({})),holen('data/kapitel/index.json').catch(()=>null),holen('data/markt.json').catch(()=>null)]);
     const nb=sortB(Array.isArray(b)?b:[]);const nk={};Object.keys(k||{}).forEach(id=>{const x=k[id];if(!x)return;x._id=id;nk[id]=x;if(x.name)nk[x.name]=x});
     kurse=nk;ladeZeit=Date.now();
-    if(mj&&mj.werte){const neuM=!markt||markt.stand!==mj.stand;markt=mj;if(neuM){Object.keys(histCache).forEach(x=>delete histCache[x]);if(!ersterLauf&&!$('#mk').open){renderMU();renderTF()}}}
+    if(mj&&mj.werte){const neuM=!markt||markt.stand!==mj.stand;markt=mj;if(neuM){Object.keys(histCache).forEach(x=>delete histCache[x]);if(!ersterLauf&&!$('#mk').open){renderDashboard()}}}
     if(kp&&typeof kp==='object'){const alt=kapDocs;kapDocs={};Object.keys(kp).forEach(id=>{const x=kp[id];if(x){kapDocs[id]=x;if(alt[id]&&alt[id].stand!==x.stand)delete kapFull[id]}});renderTeile();renderLernStand()}
     const neu=!ersterLauf&&nb.length&&JSON.stringify(nb[0])!==JSON.stringify(briefings[0]);
     if(neu)toast('Neues Briefing geladen');else if(manuell)toast(offline?'Offline: letzter gespeicherter Stand':'Alles aktuell');
