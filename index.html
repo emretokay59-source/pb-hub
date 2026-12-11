@@ -517,7 +517,7 @@ function renderMU(){const box=$('#d-mu');if(!markt||!markt.werte||!Object.keys(m
     return `<button class="mu-r" data-id="${esc(id)}" aria-label="${esc(w.name)}: Kursverlauf anzeigen"><span class="n">${esc(w.name)}<small>${esc(deDate(w.datum))}</small></span>${spark(w.spark)}<b>${esc(wertTxt(w))}</b><em class="${c}">${esc(chgTxt(w))}</em></button>`}).join('');
   const st=markt.stand?new Date(markt.stand):null;
   $('#mu-d').textContent=st&&!isNaN(st)?'Abruf '+st.toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+' Uhr':'';
-  $('#mu-s').textContent='Tagesschlusskurse, Veränderung zum Vortag; Quelle: Yahoo Finance. Antippen für den Verlauf bis zu 10 Jahre.'}
+  $('#mu-s').textContent='Schlusskurse; bei laufendem Handel der Stand zum Abrufzeitpunkt. Veränderung zum Vortag, Quelle: Yahoo Finance. Antippen für den Verlauf bis zu 10 Jahre.'}
 $('#mu-t').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b){muG=b.dataset.g;renderMU()}});
 $('#mu-l').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)zeigeWert(b.dataset.id)});
 async function holeHist(id){if(!id)return null;if(id in histCache)return histCache[id];
