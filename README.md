@@ -1,4 +1,4 @@
-# Orbit · Private Banking
+# Orbit
 
 Eigenständige Web-Version von Orbit (früher „Private Banking Hub“) für GitHub Pages.
 
