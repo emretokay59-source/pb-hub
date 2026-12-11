@@ -26,7 +26,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#f3f4f6,#0e0f12);--card:light-dark(#ffffff,#1a1c21);--ink:light-dark(#16181d,#eef0f3);--mute:light-dark(#5f6673,#a0a7b3);--line:light-dark(#e3e6eb,#2b2e35);--red:light-dark(#d4001a,#ff5a5a);--deep:light-dark(#a30014,#ff8a8a);--soft:light-dark(#fdeff1,#2b1619);--deka:light-dark(#006b6b,#4fd1c5);--dekasoft:light-dark(#e8f5f4,#12302e);--up:light-dark(#0a7d45,#3ddc84);--down:light-dark(#c8001a,#ff6b6b)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+body{margin:0;-webkit-text-size-adjust:100%;overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 h1,h2,h3{line-height:1.15;text-wrap:balance;font-weight:700;margin:0 0 .4em;letter-spacing:-.02em}
 h2{font-size:clamp(26px,4vw,36px);font-weight:800}h3{font-size:18px}
 a{color:var(--red)}
@@ -173,6 +173,20 @@ dialog::backdrop{background:rgba(10,12,16,.45)}
  h2{font-size:26px}
 }
 
+/* App */
+.rf{flex:none;width:40px;height:40px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;display:grid;place-items:center;color:var(--ink);padding:0}
+.rf svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.rf.dreht svg{animation:dreh .8s linear infinite}@keyframes dreh{to{transform:rotate(360deg)}}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:30;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:15px;font-weight:600;box-shadow:0 6px 24px rgba(0,0,0,.25);max-width:calc(100vw - 32px);text-align:center}
+@media(min-width:701px){.toast{bottom:24px}}
+.offline{background:var(--soft);color:var(--deep);border-radius:12px;padding:8px 14px;font-size:14px;font-weight:600;margin:0 0 14px}
+.install{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:40;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;box-shadow:0 10px 40px rgba(0,0,0,.25);display:flex;gap:12px;align-items:flex-start}
+.install img{width:44px;height:44px;border-radius:10px;flex:none}
+.install p{margin:2px 0 0;font-size:15px}
+.install button{margin-left:auto;flex:none}
+@media(max-width:760px){.lens{margin-left:0}.rf{margin-left:auto}}
+.logo .kurz{display:none}@media(max-width:520px){.logo .lang{display:none}.logo .kurz{display:inline}.hd{gap:10px}.lens button{padding:6px 11px}}
+
 /* Folien */
 .kats{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin:12px 0 16px;scrollbar-width:thin}
 .kats button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;cursor:pointer;font-weight:500;font-size:15px;min-height:42px}
@@ -232,15 +246,17 @@ input[type=range]{width:100%;accent-color:var(--red);height:28px;border:0;backgr
 </head>
 <body>
 <header><div class="wrap hd">
-  <div class="logo"><i></i>Private Banking Hub</div>
+  <div class="logo"><i></i><span class="lang">Private Banking Hub</span><span class="kurz">PB Hub</span></div>
   <nav id="nav">
     <a href="#dashboard">Heute</a><a href="#folien">Beratungsfolien</a><a href="#nachrichten">Nachrichten</a><a href="#handbuch">Handbuch</a><a href="#lernen">Lernen</a><a href="#assistent">Assistent</a>
   </nav>
+  <button class="rf" id="rf" aria-label="Daten aktualisieren" title="Aktualisieren"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 4v5h-5"/></svg></button>
   <div class="lens" role="group" aria-label="Ansicht"><button id="ls-b" aria-pressed="true">Berater</button><button id="ls-k" aria-pressed="false">Kunde</button></div>
 </div></header>
 
 <main class="wrap">
 <section class="view" id="v-dashboard">
+  <p class="offline" id="offline" hidden></p>
   <div class="band">
     <div>
       <div class="meta" id="d-meta">Briefing wird geladen …</div>
@@ -715,20 +731,40 @@ $('#a-hint').textContent='Fragen werden mit diesen Regeln und dem Briefing-Konte
 
 /* Laden: Daten aus data/*.json, Neuladen beim Zurückkehren in die App */
 const sortB=a=>a.sort((x,y)=>x.datum===y.datum?((x.typ==='freitag')-(y.typ==='freitag')):(x.datum<y.datum?1:-1));
-const holen=p=>fetch(p+'?t='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
+let offline=false;
+const holen=p=>fetch(p+'?t='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(r.status);if(r.headers.get('X-PBH-Offline'))offline=true;return r.json()});
+function toast(t){const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),2600)}
 let ladeZeit=0,laedt=false,ersterLauf=true;
-async function laden(){if(laedt)return;laedt=true;
+async function laden(manuell){if(laedt)return;laedt=true;offline=false;$('#rf').classList.add('dreht');
   const to=setTimeout(()=>{if(ersterLauf)$('#d-meta').textContent='Laden dauert ungewöhnlich lange …'},10000);
   try{const [b,k,kp]=await Promise.all([holen('data/briefings.json'),holen('data/kurse.json').catch(()=>({})),holen('data/kapitel.json').catch(()=>null)]);
     const nb=sortB(Array.isArray(b)?b:[]);const nk={};Object.keys(k||{}).forEach(id=>{const x=k[id];nk[id]=x;if(x&&x.name)nk[x.name]=x});
     kurse=nk;ladeZeit=Date.now();
     if(kp&&typeof kp==='object'){kapDocs={};Object.keys(kp).forEach(id=>{const x=kp[id];if(x)kapDocs[x.id||id]=x});renderTeile()}
+    const neu=!ersterLauf&&nb.length&&JSON.stringify(nb[0])!==JSON.stringify(briefings[0]);
+    if(neu)toast('Neues Briefing geladen');else if(manuell)toast(offline?'Offline: letzter gespeicherter Stand':'Alles aktuell');
+    const o=$('#offline');o.hidden=!offline;o.textContent=offline?'Offline: angezeigt wird der zuletzt geladene Stand.':'';
     if(ersterLauf||JSON.stringify(nb)!==JSON.stringify(briefings)){briefings=nb;if(!$('#mk').open)renderDashboard();renderNews();if(location.hash==='#folien')renderDeck()}}
   catch(e){if(ersterLauf||!briefings.length)$('#d-meta').textContent='Daten konnten nicht geladen werden. Bitte Verbindung prüfen und später erneut öffnen.'}
-  finally{clearTimeout(to);laedt=false;ersterLauf=false}}
+  finally{clearTimeout(to);laedt=false;ersterLauf=false;$('#rf').classList.remove('dreht')}}
+$('#rf').onclick=()=>laden(true);
+addEventListener('online',()=>laden());
 renderDashboard();renderNews();renderTeile();renderLernStand();route();laden();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){renderLernStand();if(Date.now()-ladeZeit>30000)laden()}});
 addEventListener('pageshow',e=>{if(e.persisted)laden()});
+/* Offline-Betrieb und automatische Updates */
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
+  const hatteSW=!!navigator.serviceWorker.controller;let neu=false;
+  navigator.serviceWorker.register('sw.js').then(r=>{document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})})}).catch(()=>{});
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hatteSW&&!neu){neu=true;if(!$('#mk').open)location.reload()}});}
+/* Externe Links (Quellen) im Browser öffnen, damit die App erhalten bleibt */
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="http"]');if(a&&!a.target){a.target='_blank';a.rel='noopener'}});
+/* Hinweis zum Installieren (nur iPhone/iPad in Safari, nicht installiert) */
+(()=>{const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  const inst=navigator.standalone||matchMedia('(display-mode: standalone)').matches;let weg=false;try{weg=!!localStorage.getItem('pbh-install-weg')}catch(e){}
+  if(!ios||inst||weg)return;const d=document.createElement('div');d.className='install';
+  d.innerHTML='<img src="apple-touch-icon.png" alt=""><div><b>Als App installieren</b><p>Unten auf <b>Teilen</b> tippen, dann <b>„Zum Home-Bildschirm“</b>. Danach startet der Hub wie eine App, auch offline.</p></div><button class="x" aria-label="Hinweis schließen">×</button>';
+  d.querySelector('button').onclick=()=>{d.remove();try{localStorage.setItem('pbh-install-weg','1')}catch(e){}};document.body.append(d)})();
 }
 </script>
 </body>
