@@ -1,6 +1,6 @@
-# Private Banking Hub
+# Orbit · Private Banking
 
-Eigenständige Web-Version des Private Banking Hub für GitHub Pages.
+Eigenständige Web-Version von Orbit (früher „Private Banking Hub“) für GitHub Pages.
 
 - `index.html` – die App (Heute, Beratungsfolien, Nachrichten, Handbuch, Lernakademie, Assistent; Berater-/Kundensicht). Handbuch, Lernen und Assistent übergeben ihre Aufträge an Claude.
 - `data/briefings.json` – die letzten 30 Briefings (Array, neuestes zuerst)

@@ -1,7 +1,7 @@
-/* Service Worker des Private Banking Hub: Offline-Betrieb und schnelle Starts.
+/* Service Worker von Orbit (Private Banking): Offline-Betrieb und schnelle Starts.
    Bei jeder Änderung an index.html o. Ä. VERSION erhöhen. */
-const VERSION = 'pbh-2026-12-11-4';
-const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png'];
+const VERSION = 'pbh-2026-12-11-5';
+const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'icon.svg'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

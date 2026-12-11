@@ -3,15 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Private Banking Hub</title>
+<title>Orbit · Private Banking</title>
 <meta name="description" content="Persönliches Private-Banking-Dashboard: Tagesbriefing, Marktkacheln mit Kurschart, Tops und Flops, Deka-Einschätzungen, Beratungsfolien, Nachrichten-Archiv, Wissenshandbuch, Lernakademie und Fachassistent.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="PB Hub">
+<meta name="apple-mobile-web-app-title" content="Orbit">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1a1c21" media="(prefers-color-scheme: dark)">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -45,8 +46,8 @@ input,select,textarea{background:var(--card);border:1px solid var(--line);border
 header{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;background:color-mix(in srgb,var(--card) 90%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
 .hd{display:flex;align-items:center;gap:16px;min-height:60px;flex-wrap:wrap;padding-block:8px}
 .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;white-space:nowrap}
-.logo i{width:28px;height:28px;border-radius:8px;background:var(--red);display:grid;place-items:center}
-.logo i::after{content:"";width:11px;height:11px;border:2.5px solid #fff;border-radius:3px;transform:rotate(45deg)}
+.logo img{width:30px;height:30px;border-radius:8px;display:block}
+.logo small{font-weight:500;color:var(--mute);font-size:13px;margin-left:2px}
 nav{display:flex;gap:2px;overflow-x:auto;flex:1;scrollbar-width:none}
 nav a{flex:none;padding:8px 13px;border-radius:999px;text-decoration:none;color:var(--mute);font-weight:500;font-size:15px}
 nav a:hover{color:var(--ink)}
@@ -260,7 +261,7 @@ input[type=range]{width:100%;accent-color:var(--red);height:28px;border:0;backgr
 </head>
 <body>
 <header><div class="wrap hd">
-  <div class="logo"><i></i><span class="lang">Private Banking Hub</span><span class="kurz">PB Hub</span></div>
+  <div class="logo"><img src="icon.svg" alt=""><span>Orbit<span class="lang"><small> · Private Banking</small></span></span></div>
   <nav id="nav">
     <a href="#dashboard">Heute</a><a href="#folien">Beratungsfolien</a><a href="#nachrichten">Nachrichten</a><a href="#handbuch">Handbuch</a><a href="#lernen">Lernen</a><a href="#assistent">Assistent</a>
   </nav>
@@ -453,7 +454,7 @@ function sortIt(a){return (a||[]).slice().sort((x,y)=>PRI.indexOf(x.prio)-PRI.in
 
 function renderDashboard(){
   const b=briefings[0];
-  if(!b){$('#d-meta').textContent='Noch kein Briefing vorhanden';$('#d-title').textContent='Willkommen im Private Banking Hub';$('#d-fazit').textContent='Sobald das erste Briefing gespeichert ist, erscheinen hier Fazit, Marktkacheln und Meldungen.';$('#d-kunde').textContent=$('#d-fazit').textContent;$('#d-items').innerHTML='';return}
+  if(!b){$('#d-meta').textContent='Noch kein Briefing vorhanden';$('#d-title').textContent='Willkommen bei Orbit';$('#d-fazit').textContent='Sobald das erste Briefing gespeichert ist, erscheinen hier Fazit, Marktkacheln und Meldungen.';$('#d-kunde').textContent=$('#d-fazit').textContent;$('#d-items').innerHTML='';return}
   $('#d-meta').textContent=(TYP[b.typ]||'Briefing')+' · '+deDate(b.datum)+(b.lesezeit?' · '+b.lesezeit+' Min. Lesezeit':'')+(b.aktualisiert?' · aktualisiert '+b.aktualisiert:'');
   renderTF();renderMU();
   $('#d-title').textContent=b.titel||'Tagesbriefing';
@@ -866,7 +867,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[href^="http"]'
 (()=>{const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   const inst=navigator.standalone||matchMedia('(display-mode: standalone)').matches;let weg=false;try{weg=!!localStorage.getItem('pbh-install-weg')}catch(e){}
   if(!ios||inst||weg)return;const d=document.createElement('div');d.className='install';
-  d.innerHTML='<img src="apple-touch-icon.png" alt=""><div><b>Als App installieren</b><p>Unten auf <b>Teilen</b> tippen, dann <b>„Zum Home-Bildschirm“</b>. Danach startet der Hub wie eine App, auch offline.</p></div><button class="x" aria-label="Hinweis schließen">×</button>';
+  d.innerHTML='<img src="apple-touch-icon.png" alt=""><div><b>Als App installieren</b><p>Unten auf <b>Teilen</b> tippen, dann <b>„Zum Home-Bildschirm“</b>. Danach startet Orbit wie eine App, auch offline.</p></div><button class="x" aria-label="Hinweis schließen">×</button>';
   d.querySelector('button').onclick=()=>{d.remove();try{localStorage.setItem('pbh-install-weg','1')}catch(e){}};document.body.append(d)})();
 }
 </script>
