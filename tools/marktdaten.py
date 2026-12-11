@@ -46,40 +46,134 @@ WERTE = [
 ]
 GRUPPEN = ['Deutschland', 'Europa', 'USA', 'Welt', 'Asien', 'Devisen', 'Rohstoffe', 'Zinsen', 'Krypto']
 
-UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36'
+UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36'
+import http.cookiejar, concurrent.futures as cf, csv, io, threading
+_jar = http.cookiejar.CookieJar()
+_op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(_jar))
+_crumb = {'v': None}
+STAT = {'yahoo_ok': 0, 'yahoo_fehler': 0, 'stooq_ok': 0, 'stooq_fehler': 0, 'codes': {}}
+_lock = threading.Lock()
+START = time.time()
+BUDGET = 17 * 60  # Sekunden; danach nur noch Bisheriges speichern
+
+
+def _get(url, timeout=12):
+    req = urllib.request.Request(url, headers={'User-Agent': UA, 'Accept': '*/*', 'Accept-Language': 'de-DE,de;q=0.9,en;q=0.8'})
+    with _op.open(req, timeout=timeout) as r:
+        return r.read()
+
+
+def _code(c):
+    with _lock:
+        STAT['codes'][str(c)] = STAT['codes'].get(str(c), 0) + 1
+
+
+def yahoo_anmelden():
+    for u in ('https://fc.yahoo.com', 'https://finance.yahoo.com/'):
+        try:
+            _get(u, 10)
+        except Exception:
+            pass
+    try:
+        c = _get('https://query1.finance.yahoo.com/v1/test/getcrumb', 10).decode().strip()
+        if c and '<' not in c and len(c) < 40:
+            _crumb['v'] = c
+    except Exception as e:
+        _code(getattr(e, 'code', type(e).__name__))
+
+
+def yahoo(sym, rng):
+    q = urllib.parse.quote(sym, safe='')
+    cr = ('&crumb=' + urllib.parse.quote(_crumb['v'])) if _crumb['v'] else ''
+    for host in ('query1', 'query2'):
+        url = f'https://{host}.finance.yahoo.com/v8/finance/chart/{q}?range={rng}&interval=1d&includePrePost=false{cr}'
+        try:
+            j = json.loads(_get(url))
+        except urllib.error.HTTPError as e:
+            _code(e.code)
+            if e.code == 404:
+                return None
+            time.sleep(1.5)
+            continue
+        except Exception as e:
+            _code(type(e).__name__)
+            continue
+        res = (j.get('chart') or {}).get('result') or []
+        if not res:
+            return None
+        res = res[0]
+        ts = res.get('timestamp') or []
+        cl = (((res.get('indicators') or {}).get('quote') or [{}])[0]).get('close') or []
+        off = (res.get('meta') or {}).get('gmtoffset') or 0
+        pts = {}
+        for t, c in zip(ts, cl):
+            if c is None or c != c or c <= 0:
+                continue
+            pts[dt.datetime.fromtimestamp(t + off, dt.timezone.utc).date().isoformat()] = float(c)
+        return sorted(pts.items())
+    return None
+
+
+# Ersatzquelle Stooq (CSV, Tageswerte)
+STOOQ = {'^GDAXI': '^dax', '^MDAXI': '^mdax', '^TECDAX': '^tdx', '^SDAXI': '^sdx', '^STOXX50E': '^stx', '^FTSE': '^ukx',
+         '^FCHI': '^cac', '^SSMI': '^smi', '^ATX': '^atx', '^DJI': '^dji', '^GSPC': '^spx', '^NDX': '^ndx', '^IXIC': '^ndq',
+         '^N225': '^nkx', '^HSI': '^hsi', '000001.SS': '^shc', '^KS11': '^kospi', 'EURUSD=X': 'eurusd', 'EURCHF=X': 'eurchf',
+         'EURGBP=X': 'eurgbp', 'EURJPY=X': 'eurjpy', 'GC=F': 'xauusd', 'SI=F': 'xagusd', 'BZ=F': 'cb.f', 'CL=F': 'cl.f',
+         '^TNX': '10usy.b', 'BTC-EUR': 'btceur', '^STOXX': '^stoxx'}
+
+
+def stooq_sym(sym):
+    if sym in STOOQ:
+        return STOOQ[sym]
+    if sym.endswith('.DE'):
+        return sym[:-3].lower() + '.de'
+    if '.' not in sym and '=' not in sym and '^' not in sym:
+        return sym.lower().replace('-', '.') + '.us'
+    return None
+
+
+def stooq(sym, rng):
+    s = stooq_sym(sym)
+    if not s:
+        return None
+    tage = 3700 if rng == '10y' else 12
+    d1 = (dt.date.today() - dt.timedelta(days=tage)).strftime('%Y%m%d')
+    url = 'https://stooq.com/q/d/l/?s=' + urllib.parse.quote(s) + '&i=d&d1=' + d1 + '&d2=' + dt.date.today().strftime('%Y%m%d')
+    try:
+        txt = _get(url, 15).decode('utf-8', 'replace')
+    except Exception as e:
+        _code('stooq-' + str(getattr(e, 'code', type(e).__name__)))
+        return None
+    pts = []
+    for row in csv.DictReader(io.StringIO(txt)):
+        try:
+            c = float(row.get('Close') or row.get('Zamkniecie') or '')
+            d = row.get('Date') or row.get('Data')
+            if c > 0 and d:
+                pts.append((d, c))
+        except ValueError:
+            pass
+    return sorted(pts) or None
 
 
 def chart(sym, rng, interval='1d'):
-    q = urllib.parse.quote(sym, safe='')
-    for host in ('query1', 'query2'):
-        url = f'https://{host}.finance.yahoo.com/v8/finance/chart/{q}?range={rng}&interval={interval}&includePrePost=false'
-        for versuch in range(3):
-            try:
-                req = urllib.request.Request(url, headers={'User-Agent': UA, 'Accept': 'application/json'})
-                with urllib.request.urlopen(req, timeout=30) as r:
-                    j = json.load(r)
-                res = (j.get('chart') or {}).get('result') or []
-                if not res:
-                    return None
-                res = res[0]
-                ts = res.get('timestamp') or []
-                q0 = ((res.get('indicators') or {}).get('quote') or [{}])[0]
-                cl = q0.get('close') or []
-                off = (res.get('meta') or {}).get('gmtoffset') or 0
-                pts = {}
-                for t, c in zip(ts, cl):
-                    if c is None or c != c or c <= 0:
-                        continue
-                    d = dt.datetime.fromtimestamp(t + off, dt.timezone.utc).date().isoformat()
-                    pts[d] = float(c)  # letzter Wert des Tages gewinnt
-                return sorted(pts.items())
-            except urllib.error.HTTPError as e:
-                if e.code == 404:
-                    return None
-                time.sleep(2 + versuch * 3)
-            except Exception:
-                time.sleep(2 + versuch * 3)
-    return None
+    if time.time() - START > BUDGET:
+        return None
+    pts = None
+    if STAT['yahoo_ok'] > 0 or STAT['yahoo_fehler'] < 15:
+        pts = yahoo(sym, rng)
+        with _lock:
+            STAT['yahoo_ok' if pts else 'yahoo_fehler'] += 1
+    if not pts:
+        pts = stooq(sym, rng)
+        with _lock:
+            STAT['stooq_ok' if pts else 'stooq_fehler'] += 1
+    return pts
+
+
+def viele(syms, rng):
+    with cf.ThreadPoolExecutor(max_workers=6) as ex:
+        return dict(zip(syms, ex.map(lambda s: chart(s, rng), syms)))
 
 
 def rund(v, d):
@@ -98,9 +192,10 @@ def main():
     heute = dt.date.today().isoformat()
     werte, fehler = {}, []
     reihen = {}
+    yahoo_anmelden()
+    alle = viele([w[2] for w in WERTE], '10y')
     for wid, name, sym, gruppe, dez, einheit in WERTE:
-        pts = chart(sym, '10y')
-        time.sleep(0.4)
+        pts = alle.get(sym)
         if not pts or len(pts) < 2:
             fehler.append(name)
             continue
@@ -129,15 +224,14 @@ def main():
 
     # Tops und Flops aus den Indexmitgliedern
     cfg = json.load(open(os.path.join(ROOT, 'tools', 'indizes.json'), encoding='utf-8'))
-    cache, topflop = {}, []
+    topflop = []
+    cache = viele(sorted({s for ix in cfg.get('indizes', []) for s in ix['werte']}), '5d')
     for ix in cfg.get('indizes', []):
-        zeilen = []
+        zeilen, ohne = [], []
         for sym, nm in ix['werte'].items():
-            if sym not in cache:
-                cache[sym] = chart(sym, '5d')
-                time.sleep(0.25)
-            pts = cache[sym]
+            pts = cache.get(sym)
             if not pts or len(pts) < 2:
+                ohne.append(sym)
                 continue
             (d1, c1), (d0, c0) = pts[-1], pts[-2]
             zeilen.append({'name': nm, 'symbol': sym, 'datum': d1, 'kurs': round(c1, 2), 'aenderung': round((c1 / c0 - 1) * 100, 2)})
@@ -152,13 +246,17 @@ def main():
         zeilen.sort(key=lambda z: z['aenderung'], reverse=True)
         n = min(5, len(zeilen) // 2)
         topflop.append({'index': ix['index'], 'id': ix.get('id'), 'datum': tag, 'anzahl': len(zeilen),
-                        'mitglieder': len(ix['werte']),
+                        'mitglieder': len(ix['werte']), 'ohne_daten': ohne,
                         'steigend': sum(1 for z in zeilen if z['aenderung'] > 0),
                         'fallend': sum(1 for z in zeilen if z['aenderung'] < 0),
                         'tops': zeilen[:n], 'flops': list(reversed(zeilen[-n:]))})
 
+    print('::notice title=Marktdaten::' + json.dumps({'werte': len(werte), 'topflop': len(topflop), 'fehlend': fehler, 'crumb': bool(_crumb['v']), 'sekunden': int(time.time() - START), **STAT}, ensure_ascii=False))
+    for ix in topflop:
+        if ix['anzahl'] < ix['mitglieder'] * 0.9:
+            print(f"::warning title=Tops/Flops {ix['index']}::nur {ix['anzahl']} von {ix['mitglieder']} Werten; ohne Daten: {' '.join(ix['ohne_daten'])}")
     if not werte:
-        print('Keine Kurse erhalten, nichts geschrieben.', file=sys.stderr)
+        print('::error title=Marktdaten::Keine Kurse erhalten, nichts geschrieben.')
         sys.exit(1)
     jetzt = dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat()
     schreibe(os.path.join(DATA, 'markt.json'), {
