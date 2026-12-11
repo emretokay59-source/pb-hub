@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Private Banking Hub</title>
+<meta name="description" content="Persönliches Private-Banking-Dashboard: Tagesbriefing, Marktkacheln mit Kurschart, Tops und Flops, Deka-Einschätzungen, Beratungsfolien mit Rechnern und Nachrichten-Archiv.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="PB Hub">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1a1c21" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: ruhige, präzise Banking-App, die man auch einem Kunden zeigen kann
+   IDEA Beratungsmappe: oben das Tagesergebnis, darunter Marktkacheln zum Antippen, Folien zum Zeigen
+   PICTURE rote Ergebnisband mit Kernaussage, darunter große Kursticker-Kacheln; in den Folien der live gerechnete Balken
+   COLOUR Weiß, Anthrazit #16181d, Signalrot #d4001a als Leitfarbe, Grün/Rot nur für Kursveränderungen, Deka-Blaugrün als Zweitstimme
+   TYPE Inter 800 für Titel, Inter 400/500 für Text
+   LAYOUT Laptop: Band oben, Kacheln in einer Reihe, darunter Meldungen 2/3 und Seitenleiste 1/3; Phone: alles einspaltig, Kacheln 2er-Raster */
+:root{color-scheme:light dark;--bg:light-dark(#f3f4f6,#0e0f12);--card:light-dark(#ffffff,#1a1c21);--ink:light-dark(#16181d,#eef0f3);--mute:light-dark(#5f6673,#a0a7b3);--line:light-dark(#e3e6eb,#2b2e35);--red:light-dark(#d4001a,#ff5a5a);--deep:light-dark(#a30014,#ff8a8a);--soft:light-dark(#fdeff1,#2b1619);--deka:light-dark(#006b6b,#4fd1c5);--dekasoft:light-dark(#e8f5f4,#12302e);--up:light-dark(#0a7d45,#3ddc84);--down:light-dark(#c8001a,#ff6b6b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{line-height:1.15;text-wrap:balance;font-weight:700;margin:0 0 .4em;letter-spacing:-.02em}
+h2{font-size:clamp(26px,4vw,36px);font-weight:800}h3{font-size:18px}
+a{color:var(--red)}
+.wrap{max-width:1200px;margin:0 auto;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.mute{color:var(--mute)}.small{font-size:14px}
+button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
+input,select,textarea{background:var(--card);border:1px solid var(--line);border-radius:10px}
+.btn{min-height:44px;padding:8px 18px;border:0;background:var(--red);color:#fff;border-radius:999px;cursor:pointer;font-weight:600}
+.btn:hover{background:var(--deep)}
+.btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}.btn.ghost:hover{border-color:var(--ink)}
+.btn:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;background:color-mix(in srgb,var(--card) 90%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.hd{display:flex;align-items:center;gap:16px;min-height:60px;flex-wrap:wrap;padding-block:8px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;white-space:nowrap}
+.logo i{width:28px;height:28px;border-radius:8px;background:var(--red);display:grid;place-items:center}
+.logo i::after{content:"";width:11px;height:11px;border:2.5px solid #fff;border-radius:3px;transform:rotate(45deg)}
+nav{display:flex;gap:2px;overflow-x:auto;flex:1;scrollbar-width:none}
+nav a{flex:none;padding:8px 13px;border-radius:999px;text-decoration:none;color:var(--mute);font-weight:500;font-size:15px}
+nav a:hover{color:var(--ink)}
+nav a.on{color:#fff;background:var(--ink);font-weight:600}
+.lens{display:flex;background:var(--bg);border-radius:999px;padding:3px;flex:none}
+.lens button{border:0;background:none;padding:6px 14px;border-radius:999px;cursor:pointer;font-size:14px;font-weight:600;color:var(--mute);min-height:36px}
+.lens button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+@media(max-width:760px){nav{order:3;flex-basis:100%}.lens{margin-left:auto}}
+
+main{padding:24px 0 64px}
+.view{display:none}.view.on{display:block}
+body.kunde .nur-berater{display:none!important}
+body:not(.kunde) .nur-kunde{display:none!important}
+
+.band{background:var(--red);color:#fff;border-radius:20px;padding:clamp(22px,4vw,40px);display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.band{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}}
+.band .meta{font-size:14px;font-weight:600;opacity:.9}
+.band h2{color:#fff;margin:8px 0 12px;font-size:clamp(26px,3.6vw,40px);max-width:24ch}
+.band p{margin:0;font-size:17px;line-height:1.6;max-width:66ch}
+.band .side{background:rgba(255,255,255,.12);border-radius:14px;padding:16px 18px;align-self:start}
+.band .side b{display:block;font-size:13px;opacity:.85;font-weight:600;margin-bottom:4px}
+.band .side ul{margin:0;padding-left:18px}.band .side li{margin:4px 0}
+
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:16px 0 6px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;text-align:left;cursor:pointer;transition:border-color .15s,transform .15s;position:relative}
+.kpi:hover{border-color:var(--ink);transform:translateY(-1px)}
+.kpi span{display:block;font-size:13px;color:var(--mute);font-weight:500;padding-right:16px}
+.kpi b{display:block;font-size:21px;font-weight:700;letter-spacing:-.02em;white-space:nowrap;margin-top:2px}
+.kpi em{font-style:normal;font-size:14px;font-weight:600}
+.kpi .dot{position:absolute;right:10px;top:12px;width:8px;height:8px;border-radius:50%;background:var(--red)}
+.up{color:var(--up)}.down{color:var(--down)}
+.kpinote{font-size:13px;color:var(--mute);margin:0 0 24px}
+
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:24px}
+@media(min-width:960px){.grid{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.card h3{font-size:17px}
+.sect{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0 0 12px}
+
+.item{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin-bottom:12px;border-left:4px solid var(--line)}
+.item.p-KRITISCH{border-left-color:#7a0010}.item.p-WICHTIG{border-left-color:var(--red)}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.chip{font-size:13px;font-weight:600;padding:2px 10px;border-radius:999px;background:var(--bg);color:var(--mute)}
+.prio{font-size:13px;font-weight:700;padding:2px 10px;border-radius:999px;background:var(--bg);color:var(--mute)}
+.prio.KRITISCH{background:#7a0010;color:#fff}.prio.WICHTIG{background:var(--soft);color:var(--red)}
+.item h3{font-size:19px;margin:4px 0 8px}
+.kurz{font-size:17px;line-height:1.6;margin:0 0 10px}
+.lead{background:var(--bg);border-radius:12px;padding:12px 14px;margin:10px 0}
+.lead b{display:block;font-size:13px;color:var(--mute);margin-bottom:2px}
+.deka{background:var(--dekasoft);border-radius:12px;padding:12px 14px;margin:10px 0}
+.deka b{display:block;font-size:13px;color:var(--deka);margin-bottom:2px}
+.impuls{background:var(--soft);border-radius:12px;padding:12px 14px;margin-top:10px}
+.impuls b{color:var(--red)}
+details.more{margin-top:8px}
+details.more summary{cursor:pointer;font-weight:600;font-size:15px;min-height:40px;display:flex;align-items:center;color:var(--red)}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;font-size:15px;margin:8px 0}
+.kv dt{color:var(--mute)}.kv dd{margin:0}
+table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}td.n{white-space:nowrap}
+.empty{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.bar{height:10px;background:var(--bg);border-radius:999px;overflow:hidden}.bar i{display:block;height:100%;background:var(--red);border-radius:999px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.ring{display:flex;align-items:center;gap:14px}.ring svg{flex:none}
+
+dialog{border:0;border-radius:20px;padding:0;max-width:min(640px,calc(100vw - 24px));width:100%;background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(10,12,16,.45)}
+.dlg{padding:22px 22px 18px;max-height:80vh;overflow:auto}
+.dlg .big{font-size:clamp(30px,6vw,42px);font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+.hl{border-top:1px solid var(--line);padding:12px 0}
+.hl b{display:block;font-size:16px}
+.hl p{margin:4px 0 0;font-size:15px}
+.x{float:right;border:0;background:var(--bg);border-radius:999px;width:40px;height:40px;cursor:pointer;font-size:20px}
+
+.seg{display:flex;gap:4px;flex-wrap:wrap}
+.seg button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 12px;min-height:36px;cursor:pointer;font-size:14px;font-weight:600;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg button:disabled{opacity:.35;cursor:default}
+.chartbox{position:relative;height:240px;margin:8px 0 4px;touch-action:pan-y}.chartbox>svg{position:absolute;inset:0;width:100%;height:100%}
+.chartbox svg text{paint-order:stroke;stroke:var(--card);stroke-width:4px}
+.ctrls{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.tfgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px}
+.tfgrid h4{margin:4px 0 6px;font-size:15px}
+.tfl{list-style:none;margin:0;padding:0}
+.tfl li{padding:9px 0;border-top:1px solid var(--line)}
+.tfl .r{display:flex;justify-content:space-between;gap:10px;font-weight:600}
+.tfl .r em{font-style:normal;white-space:nowrap}
+.tfl p{margin:2px 0 0;font-size:14px;color:var(--mute)}
+.dkn{list-style:none;padding:0;margin:8px 0 0}.dkn li{border-top:1px solid var(--line);padding:8px 0;font-size:15px}.dkn small{color:var(--mute);display:block}
+.tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px}
+.tip{background:var(--bg);border-radius:14px;padding:14px 16px}
+.tip b{display:block;font-size:17px;margin-bottom:4px}
+.tip p{margin:0;font-size:16px}
+.tip small{display:block;margin-top:6px;color:var(--mute);font-size:13px}
+.tip.neu{background:var(--soft)}
+
+.tabbar{display:none}
+.live{display:inline-flex;align-items:center;gap:6px}.live i{width:7px;height:7px;border-radius:50%;background:#7dffb0;display:inline-block}
+@media(max-width:700px){
+ header nav{display:none}
+ .hd{min-height:52px;flex-wrap:nowrap}
+ .logo{font-size:16px}
+ main{padding:14px 0 calc(84px + env(safe-area-inset-bottom,0px))}
+ footer{padding-bottom:calc(90px + env(safe-area-inset-bottom,0px))!important}
+ .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:20;background:color-mix(in srgb,var(--card) 94%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px max(6px,env(safe-area-inset-left,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-right,0px))}
+ .tabbar a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;text-decoration:none;color:var(--mute);font-size:11.5px;font-weight:600;min-height:48px;justify-content:center;border-radius:10px}
+ .tabbar a svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+ .tabbar a.on{color:var(--red);background:var(--soft)}
+ #d-fazit,#d-kunde{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
+ #d-fazit.auf,#d-kunde.auf{display:block}
+ body.kunde #d-fazit,body:not(.kunde) #d-kunde{display:none}
+ .band{border-radius:18px;padding:18px}
+ .band h2{font-size:24px}
+ .band p{font-size:16px}
+ .kpis{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:8px;margin:12px -16px 4px;padding:0 16px 4px;scrollbar-width:none}
+ .kpis::-webkit-scrollbar{display:none}
+ .kpi{flex:0 0 42%;scroll-snap-align:start}
+ .kpi b{font-size:19px}
+ .item{padding:16px}
+ .item h3{font-size:18px}
+ .card{padding:16px}
+ dialog{max-width:100vw;width:100vw;margin:auto 0 0;border-radius:20px 20px 0 0;max-height:92vh}
+ .dlg{max-height:92vh;padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))}
+ .slide{min-height:0;padding:18px}
+ .deckbar{position:sticky;bottom:0;background:var(--card)}
+ h2{font-size:26px}
+}
+
+/* Folien */
+.kats{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin:12px 0 16px;scrollbar-width:thin}
+.kats button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;cursor:pointer;font-weight:500;font-size:15px;min-height:42px}
+.kats button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.deck{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.track::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;padding:clamp(20px,4vw,44px);min-height:460px;display:flex;flex-direction:column;gap:14px}
+.slide .kick{font-size:14px;font-weight:600;color:var(--red)}
+.slide h3{font-size:clamp(24px,3.4vw,36px);font-weight:800;margin:0;max-width:26ch}
+.slide .msg{font-size:clamp(17px,2vw,21px);line-height:1.5;max-width:60ch;margin:0}
+.slide ul{margin:0;padding-left:22px;font-size:clamp(16px,1.8vw,19px);max-width:62ch}.slide li{margin:6px 0}
+.slide .foot{margin-top:auto;font-size:13px;color:var(--mute)}
+.deckbar{display:flex;align-items:center;gap:10px;padding:10px 14px;border-top:1px solid var(--line)}
+.deckbar .cnt{font-size:14px;color:var(--mute);margin-right:auto;white-space:nowrap}
+.nav-b{width:44px;height:44px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:20px}
+.calc{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-items:start}
+@media(min-width:820px){.calc{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}}
+.ctl{display:grid;gap:12px}
+.ctl label{display:grid;gap:4px;font-size:15px;font-weight:500}
+.ctl label span{display:flex;justify-content:space-between;gap:10px}
+.ctl output{font-weight:700;white-space:nowrap;min-width:8.5em;text-align:right}
+.ctl select{min-height:44px;padding:6px 10px}
+input[type=range]{width:100%;accent-color:var(--red);height:28px;border:0;background:none}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:10px}
+.res div{background:var(--bg);border-radius:12px;padding:10px 12px}
+.res span{display:block;font-size:13px;color:var(--mute)}
+.res b{font-size:clamp(18px,2.4vw,24px);white-space:nowrap;letter-spacing:-.01em}
+.stack{display:flex;height:44px;border-radius:10px;overflow:hidden;margin:10px 0 4px}
+.stack i{display:block;height:100%}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14px}.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.cols{display:flex;align-items:flex-end;gap:8px;height:200px;margin-top:8px}
+.cols>div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%;gap:0;position:relative}
+.cols i{display:block;width:100%}
+.cols small{display:block;text-align:center;font-size:13px;color:var(--mute);margin-top:4px;white-space:nowrap}
+.fig{position:relative;height:220px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.steps{display:grid;gap:8px}
+.steps button{display:flex;gap:12px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 14px;cursor:pointer;min-height:52px;font-weight:600}
+.steps button i{flex:none;width:30px;height:30px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-style:normal;font-weight:700}
+.steps button[aria-pressed=true]{border-color:var(--red)}.steps button[aria-pressed=true] i{background:var(--red);color:#fff}
+.deck:fullscreen{border-radius:0;display:flex;flex-direction:column;background:var(--card)}
+.deck:fullscreen .track{flex:1}.deck:fullscreen .slide{min-height:0;padding:5vw 7vw;font-size:120%}
+ 
+</style>
+</head>
+<body>
+<header><div class="wrap hd">
+  <div class="logo"><i></i>Private Banking Hub</div>
+  <nav id="nav">
+    <a href="#dashboard">Heute</a><a href="#folien">Beratungsfolien</a><a href="#nachrichten">Nachrichten</a>
+  </nav>
+  <div class="lens" role="group" aria-label="Ansicht"><button id="ls-b" aria-pressed="true">Berater</button><button id="ls-k" aria-pressed="false">Kunde</button></div>
+</div></header>
+
+<main class="wrap">
+<section class="view" id="v-dashboard">
+  <div class="band">
+    <div>
+      <div class="meta" id="d-meta">Briefing wird geladen …</div>
+      <h2 id="d-title">Tagesbriefing</h2>
+      <p id="d-fazit" class="nur-berater"></p>
+      <p id="d-kunde" class="nur-kunde"></p>
+    </div>
+    <div class="side" id="d-side" hidden></div>
+  </div>
+  <div class="kpis" id="d-kpis"></div>
+  <p class="kpinote" id="d-kpinote"></p>
+  <div class="grid">
+    <div>
+      <div class="card" id="d-tf" hidden style="margin-bottom:20px">
+        <div class="sect" style="flex-wrap:wrap"><h3 style="margin:0">Tops und Flops</h3><div class="seg" id="tf-tabs" role="group" aria-label="Index"></div></div>
+        <div class="tfgrid"><div><h4 class="up">Gewinner</h4><ol class="tfl" id="tf-top"></ol></div><div><h4 class="down">Verlierer</h4><ol class="tfl" id="tf-flop"></ol></div></div>
+        <p class="small mute" id="tf-stand" style="margin:8px 0 0"></p>
+      </div>
+      <div class="sect"><h3 style="margin:0">Die wichtigsten Entwicklungen</h3><a href="#nachrichten" class="small">Archiv →</a></div>
+      <div id="d-items"></div>
+    </div>
+    <aside style="display:grid;gap:16px;align-content:start">
+      <div class="card" id="d-deka" hidden></div>
+      <div class="card"><h3>Nächste Termine</h3><div id="d-termine" class="small mute">Keine Termine hinterlegt.</div></div>
+    </aside>
+  </div>
+</section>
+
+<section class="view" id="v-folien">
+  <h2>Beratungsfolien</h2>
+  <p class="mute" style="max-width:70ch;margin:0">Je Themenbereich: die heutigen Meldungen als Folie in Kundensprache, dazu eine interaktive Folie zum gemeinsamen Durchrechnen. Alle Rechnungen sind Beispiele, keine Prognosen und keine Anlageempfehlung.</p>
+  <div class="kats" id="f-kats" role="group" aria-label="Themenbereich"></div>
+  <div class="deck" id="f-deck">
+    <div class="track" id="f-track" tabindex="0" aria-label="Folien"></div>
+    <div class="deckbar"><span class="cnt" id="f-cnt"></span><button class="nav-b" id="f-prev" aria-label="Vorherige Folie">‹</button><button class="nav-b" id="f-next" aria-label="Nächste Folie">›</button><button class="btn ghost" id="f-full">Präsentieren</button></div>
+  </div>
+</section>
+
+<section class="view" id="v-nachrichten">
+  <h2>Nachrichten</h2>
+  <div class="row" style="margin-bottom:16px">
+    <select id="n-sel" style="min-height:44px;padding:6px 10px"></select>
+    <select id="n-kat" style="min-height:44px;padding:6px 10px"><option value="">Alle Kategorien</option></select>
+    <input id="n-such" placeholder="Archiv durchsuchen" style="flex:1;min-height:44px;padding:8px 12px">
+  </div>
+  <div id="n-out"></div>
+</section>
+</main>
+
+<nav class="tabbar" id="tabbar" aria-label="App-Navigation">
+  <a href="#dashboard"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Heute</a>
+  <a href="#folien"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M7 13l3-3 3 2 4-4"/></svg>Folien</a>
+  <a href="#nachrichten"><svg viewBox="0 0 24 24"><path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 8h3v9a2 2 0 0 1-2 2M8 9h5M8 13h5"/></svg>News</a>
+</nav>
+<dialog id="mk"><div class="dlg" id="mk-in"></div></dialog>
+<footer class="wrap small mute" style="padding-bottom:32px">Persönliches Lern- und Informationssystem. Kein Angebot und keine Seite der Sparkasse oder der Deka. Deka-Einschätzungen werden mit Quelle und Datum wiedergegeben. Keine Kundendaten eingeben.</footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const url=u=>/^https:\/\//.test(u||'')?esc(u):'';
+const heute=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const deDate=s=>{if(!s)return'';const [y,m,d]=String(s).slice(0,10).split('-');return d+'.'+m+'.'+y};
+const eur=n=>Math.round(n).toLocaleString('de-DE')+' €';
+const pc=(n,d=1)=>n.toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d})+' %';
+const quellen=a=>(a||[]).map(s=>url(s.url)?`<a href="${url(s.url)}">${esc(s.name||'Quelle')}</a>`:esc(s.name)).join(' · ');
+
+/* Ansicht Berater/Kunde */
+let lens='berater';try{lens=localStorage.getItem('pbh-lens')||'berater'}catch(e){}
+function setLens(l){lens=l;document.body.classList.toggle('kunde',l==='kunde');$('#ls-b').setAttribute('aria-pressed',l!=='kunde');$('#ls-k').setAttribute('aria-pressed',l==='kunde');try{localStorage.setItem('pbh-lens',l)}catch(e){}}
+['#d-fazit','#d-kunde'].forEach(s=>$(s).addEventListener('click',e=>e.currentTarget.classList.toggle('auf')));
+$('#ls-b').onclick=()=>setLens('berater');$('#ls-k').onclick=()=>setLens('kunde');setLens(lens);
+
+/* Themenbereiche */
+const KATS=[
+ {k:'Kapitalmärkte und Geldanlage',s:'Kapitalmärkte',re:/kapitalm|geldanl|aktie/i},
+ {k:'Steuer- und Erbrecht',s:'Steuer & Erbe',re:/steuer|erb/i},
+ {k:'Vermögensmanagement und Private Banking',s:'Vermögen',re:/vermögensm|private banking/i},
+ {k:'Wirtschaft, EZB, Zinsen und Inflation',s:'Zinsen & Inflation',re:/wirtschaft|ezb|zins|inflation/i},
+ {k:'Immobilien',s:'Immobilien',re:/immobil/i},
+ {k:'Altersvorsorge und Ruhestand',s:'Vorsorge',re:/alters|ruhestand|rente/i},
+ {k:'Regulierung und Rechtsprechung',s:'Regulierung',re:/regul|rechtsprech/i},
+ {k:'Banken, Sparkassen und Regionales',s:'Banken & Region',re:/bank|sparkass|region/i}];
+const katIdx=t=>{for(let i=0;i<KATS.length;i++)if(KATS[i].re.test(t||''))return i;return -1};
+
+
+let briefings=[];
+
+/* Routing */
+const VIEWS=['dashboard','folien','nachrichten'];
+function route(){const h=location.hash.slice(1);const v=VIEWS.includes(h)?h:'dashboard';
+  VIEWS.forEach(x=>$('#v-'+x).classList.toggle('on',x===v));
+  document.querySelectorAll('#nav a,#tabbar a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));
+  if(matchMedia('(max-width:700px)').matches)scrollTo(0,0);
+  if(v==='folien')renderDeck();}
+addEventListener('hashchange',route);
+
+/* Meldungen */
+const TYP={tag:'Tagesrückblick',morgen:'Morgenbriefing',freitag:'Wochenbericht',samstag:'Wochenendanalyse',sonntag:'Sonntagsausblick',eil:'Eilmeldung'};
+function itemHTML(it){
+  const q=quellen(it.quellen);
+  return `<article class="item p-${esc(it.prio)}"><div class="tags"><span class="prio ${esc(it.prio)} nur-berater">${esc(it.prio||'INFORMATION')}</span>${it.kategorie?`<span class="chip">${esc(it.kategorie)}</span>`:''}</div>
+  <h3>${esc(it.titel)}</h3>
+  <p class="kurz nur-kunde">${esc(it.einfach||it.relevanz||it.was)}</p>
+  <p class="nur-berater">${esc(it.was)}</p>
+  ${it.einfach?`<div class="lead nur-berater"><b>So erkläre ich es dem Kunden</b>${esc(it.einfach)}</div>`:''}
+  ${it.deka?`<div class="deka"><b>Einschätzung der Deka</b>${esc(it.deka)}</div>`:''}
+  ${it.impuls?`<div class="impuls nur-berater"><b>Gesprächseinstieg:</b> ${esc(it.impuls)}</div>`:''}
+  <details class="more nur-berater"><summary>Hintergrund, Relevanz und Quellen</summary>
+  ${it.hintergrund?`<p>${esc(it.hintergrund)}</p>`:''}
+  <dl class="kv">${it.relevanz?`<dt>Relevanz</dt><dd>${esc(it.relevanz)}</dd>`:''}${it.kundengruppen?`<dt>Kunden</dt><dd>${esc(it.kundengruppen)}</dd>`:''}<dt>Status</dt><dd>${esc(it.verifiziert||'nicht angegeben')}</dd></dl>
+  ${q?`<p class="small">Quellen: ${q}</p>`:''}</details></article>`}
+const PRI=['KRITISCH','WICHTIG','INFORMATION'];
+function sortIt(a){return (a||[]).slice().sort((x,y)=>PRI.indexOf(x.prio)-PRI.indexOf(y.prio))}
+
+function renderDashboard(){
+  const b=briefings[0];
+  if(!b){$('#d-meta').textContent='Noch kein Briefing vorhanden';$('#d-title').textContent='Willkommen im Private Banking Hub';$('#d-fazit').textContent='Sobald das erste Briefing gespeichert ist, erscheinen hier Fazit, Marktkacheln und Meldungen.';$('#d-kunde').textContent=$('#d-fazit').textContent;$('#d-items').innerHTML='';return}
+  $('#d-meta').textContent=(TYP[b.typ]||'Briefing')+' · '+deDate(b.datum)+(b.lesezeit?' · '+b.lesezeit+' Min. Lesezeit':'')+(b.aktualisiert?' · aktualisiert '+b.aktualisiert:'');
+  renderTF();
+  $('#d-title').textContent=b.titel||'Tagesbriefing';
+  $('#d-fazit').textContent=b.fazit||'';
+  $('#d-kunde').textContent=b.kunde||b.fazit||'';
+  const kern=(b.kernpunkte||[]);const side=$('#d-side');
+  if(kern.length){side.hidden=false;side.innerHTML='<b>Drei Dinge, die man heute wissen sollte</b><ul>'+kern.map(k=>`<li>${esc(k)}</li>`).join('')+'</ul>'}else side.hidden=true;
+  const m=b.markt||[];
+  $('#d-kpis').innerHTML=m.map((r,i)=>{if(!r.wert&&!r.aenderung)return'';const a=String(r.aenderung||'');const c=/^[−-]/.test(a)?'down':/^\+/.test(a)?'up':'';const has=(r.schlagzeilen||[]).length||r.einfach;
+    return `<button class="kpi" data-m="${i}" aria-label="${esc(r.name)}: Hintergründe anzeigen">${has?'<i class="dot" aria-hidden="true"></i>':''}<span>${esc(r.name)}</span><b>${esc(r.wert||'–')}</b>${a?`<em class="${c}">${esc(a)}</em>`:''}</button>`}).join('');
+  $('#d-kpinote').textContent=(m[0]&&m[0].stand?'Stand: '+m[0].stand+'. ':'')+(m.length?'Kachel antippen für Schlagzeilen und Erklärung.':'');
+  $('#d-items').innerHTML=sortIt(b.items).map(itemHTML).join('');
+  const dk=b.deka,el=$('#d-deka');
+  const dm=(dk&&dk.meldungen)||[];
+  if(dk&&dk.text){el.hidden=false;el.innerHTML=`<h3 style="color:var(--deka)">Deka-Hausmeinung</h3><p style="margin:0 0 8px" class="nur-berater">${esc(dk.text)}</p><p class="nur-kunde" style="margin:0 0 8px">${esc(dk.kunde||dk.text)}</p><p class="small mute" style="margin:0">${esc(dk.stand||'')}${(dk.quellen||[]).length?' · '+quellen(dk.quellen):''}</p>${dm.length?`<h3 style="margin:14px 0 0;font-size:15px">Neue Deka-Mitteilungen</h3><ul class="dkn">${dm.map(n=>`<li><small>${esc(deDate(n.datum))}${n.quelle?' · '+esc(n.quelle):''}</small>${url(n.url)?`<a href="${url(n.url)}">${esc(n.titel)}</a>`:esc(n.titel)}${n.text?`<br><span class="mute">${esc(n.text)}</span>`:''}</li>`).join('')}</ul>`:''}`}else el.hidden=true;
+  $('#d-termine').innerHTML=(b.termine&&b.termine.length)?'<div class="scroll"><table><tbody>'+b.termine.map(t=>`<tr><td class="n">${esc(deDate(t.datum))}</td><td>${esc(t.text)}</td></tr>`).join('')+'</tbody></table></div>':'Keine Termine hinterlegt.';
+}
+/* Tops und Flops */
+let tfi=0;
+const tfRow=x=>{const a=String(x.aenderung||'');const c=/^[−-]/.test(a)?'down':/^\+/.test(a)?'up':'';return `<li><div class="r"><span>${esc(x.name)}</span><em class="${c}">${esc(a)}</em></div>${x.grund?`<p>${esc(x.grund)}</p>`:''}</li>`};
+function renderTF(){const b=briefings[0],L=(b&&b.topflop)||[],box=$('#d-tf');if(!L.length){box.hidden=true;return}box.hidden=false;if(tfi>=L.length)tfi=0;
+  $('#tf-tabs').innerHTML=L.length>1?L.map((x,i)=>`<button data-i="${i}" aria-pressed="${i===tfi}">${esc(x.index)}</button>`).join(''):'';
+  const t=L[tfi];$('#tf-top').innerHTML=(t.tops||[]).map(tfRow).join('')||'<li class="mute">Keine Angaben</li>';$('#tf-flop').innerHTML=(t.flops||[]).map(tfRow).join('')||'<li class="mute">Keine Angaben</li>';
+  $('#tf-stand').innerHTML=esc(t.index+' · '+(t.stand||''))+(t.quellen&&t.quellen.length?' · '+quellen(t.quellen):'')}
+$('#tf-tabs').addEventListener('click',e=>{const x=e.target.closest('[data-i]');if(x){tfi=+x.dataset.i;renderTF()}});
+
+/* Kursverlauf */
+let kurse={};
+const RANGES=[['1W',7],['1M',31],['3M',92],['6M',183],['1J',366],['Max',1e6]];
+const nf=(v,d)=>v.toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d});
+function chartHTML(k){return `<div class="ctrls"><div class="seg" id="ch-r" role="group" aria-label="Zeitraum">${RANGES.map(r=>`<button data-r="${r[0]}">${r[0]}</button>`).join('')}</div><div class="seg" role="group" aria-label="Darstellung"><button id="ch-p" aria-pressed="false">in %</button>${k.deka&&k.deka.ziel?'<button id="ch-d" aria-pressed="false">Deka-Ziel</button>':''}</div></div><div class="chartbox" id="ch" aria-label="Kursverlauf"></div><p class="small mute" id="ch-n" style="margin:0"></p>`}
+function chartInit(k){const all=(k.punkte||[]).filter(p=>p&&p[0]&&isFinite(+p[1])).map(p=>[String(p[0]).slice(0,10),+p[1]]).sort((a,b)=>a[0]<b[0]?-1:1);
+  const st={r:'3M',pct:false,dk:false};const box=$('#ch'),dec=k.dezimalen??2;
+  const sel=()=>{const n=RANGES.find(r=>r[0]===st.r)[1],cut=new Date(Date.now()-n*864e5),cs=cut.getFullYear()+'-'+String(cut.getMonth()+1).padStart(2,'0')+'-'+String(cut.getDate()).padStart(2,'0');return all.filter(p=>p[0]>=cs)};
+  document.querySelectorAll('#ch-r button').forEach(b=>{const n=RANGES.find(r=>r[0]===b.dataset.r)[1];b.disabled=all.length<2});
+  function draw(){const W=box.clientWidth,H=box.clientHeight;if(!W)return;let P=sel();let note='';
+    if(P.length<2){P=all;note=all.length?'Für diesen Zeitraum liegen noch zu wenige Werte vor; gezeigt wird der gesamte bisherige Verlauf. ':''}
+    document.querySelectorAll('#ch-r button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===st.r));
+    if(P.length<2){box.innerHTML='<p class="mute" style="padding:20px 0">Der Kursverlauf wird ab jetzt täglich aufgebaut. Es liegen noch nicht genug Werte für einen Chart vor.</p>';$('#ch-n').textContent='';return}
+    const base=P[0][1],tv=v=>st.pct?(v/base-1)*100:v;const V=P.map(p=>tv(p[1]));let ziel=st.dk&&k.deka?tv(+k.deka.ziel):null;
+    let lo=Math.min(...V),hi=Math.max(...V);if(ziel!==null){lo=Math.min(lo,ziel);hi=Math.max(hi,ziel)}const pad=(hi-lo)*.08||Math.abs(hi)*.01||1;lo-=pad;hi+=pad;
+    const ts=P.map(p=>Date.parse(p[0])),T0=ts[0],T1=ts[ts.length-1]||T0+1;
+    const l=6,r=78,t=14,bt=26,X=i=>l+(ts[i]-T0)/((T1-T0)||1)*(W-l-r),Y=v=>t+(1-(v-lo)/(hi-lo))*(H-t-bt);
+    const fmt=v=>st.pct?(v>=0?'+':'−')+nf(Math.abs(v),2)+' %':nf(v,dec);
+    const up=V[V.length-1]>=V[0],col=up?'var(--up)':'var(--down)';
+    const gap=i=>i>0&&ts[i]-ts[i-1]>7*864e5;const gaps=V.map((v,i)=>i).filter(gap);
+    const d=V.map((v,i)=>(i&&!gap(i)?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join(' ');
+    const gl=gaps.map(i=>`<line x1="${X(i-1)}" y1="${Y(V[i-1])}" x2="${X(i)}" y2="${Y(V[i])}" stroke="${col}" stroke-width="1.5" stroke-dasharray="3 5"/>`).join('');
+    if(gaps.length)note+='Gestrichelt: Zeitraum ohne gespeicherte Tageswerte. ';
+    const ticks=[lo+pad,(lo+hi)/2,hi-pad];
+    box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img">${ticks.map(v=>`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${W-r+6}" y="${Y(v)+4}" font-size="13" fill="var(--mute)">${esc(fmt(v))}</text>`).join('')}
+    ${gaps.length?'':`<path d="${d} L${X(V.length-1)} ${H-bt} L${X(0)} ${H-bt}Z" fill="${col}" opacity=".08"/>`}${gl}<path d="${d}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round"/>
+    ${ziel!==null?`<line x1="${l}" x2="${W-r}" y1="${Y(ziel)}" y2="${Y(ziel)}" stroke="var(--deka)" stroke-width="2" stroke-dasharray="6 5"/><text x="${l+4}" y="${Y(ziel)-7}" font-size="13" fill="var(--deka)" font-weight="600">Deka-Ziel ${esc(fmt(ziel))} (${esc(k.deka.horizont||'')})</text>`:''}
+    ${P.length<=40?V.map((v,i)=>`<circle cx="${X(i)}" cy="${Y(v)}" r="3" fill="${col}"/>`).join(''):''}<circle cx="${X(V.length-1)}" cy="${Y(V[V.length-1])}" r="5" fill="${col}"/>
+    <text x="${l}" y="${H-6}" font-size="13" fill="var(--mute)">${esc(deDate(P[0][0]))}</text><text x="${W-r}" y="${H-6}" font-size="13" fill="var(--mute)" text-anchor="end">${esc(deDate(P[P.length-1][0]))}</text>
+    <g id="ch-x" visibility="hidden"><line id="ch-xl" y1="${t}" y2="${H-bt}" stroke="var(--ink)" stroke-width="1"/><circle id="ch-xc" r="5" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/><text id="ch-xt" font-size="13" font-weight="700" fill="var(--ink)"></text></g>
+    <rect x="0" y="0" width="${W}" height="${H}" fill="transparent" id="ch-hit"/></svg>`;
+    const g=box.querySelector('#ch-x'),hit=box.querySelector('#ch-hit');
+    const mv=e=>{const rc=box.getBoundingClientRect(),x=e.clientX-rc.left;let i=0;P.forEach((p,j)=>{if(Math.abs(X(j)-x)<Math.abs(X(i)-x))i=j});const cx=X(i),cy=Y(V[i]);
+      g.setAttribute('visibility','visible');box.querySelector('#ch-xl').setAttribute('x1',cx);box.querySelector('#ch-xl').setAttribute('x2',cx);const c=box.querySelector('#ch-xc');c.setAttribute('cx',cx);c.setAttribute('cy',cy);
+      const tx=box.querySelector('#ch-xt');tx.textContent=deDate(P[i][0])+'  '+fmt(V[i]);tx.setAttribute('y',Math.max(14,cy-12));tx.setAttribute('x',cx>W/2?cx-8:cx+8);tx.setAttribute('text-anchor',cx>W/2?'end':'start')};
+    hit.addEventListener('pointermove',mv);hit.addEventListener('pointerdown',mv);hit.addEventListener('pointerleave',()=>g.setAttribute('visibility','hidden'));
+    const chg=(P[P.length-1][1]/P[0][1]-1)*100;
+    $('#ch-n').textContent=note+`Veränderung im gezeigten Zeitraum: ${chg>=0?'+':'−'}${nf(Math.abs(chg),2)} %. ${P.length} Werte, ${esc(k.quelle||'Schlusskurse')}.${st.dk&&k.deka?' Deka-Prognose Stand '+(k.deka.stand||'')+', keine Zusage.':''}`}
+  $('#ch-r').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b&&!b.disabled){st.r=b.dataset.r;draw()}});
+  $('#ch-p').onclick=()=>{st.pct=!st.pct;$('#ch-p').setAttribute('aria-pressed',st.pct);draw()};
+  if($('#ch-d'))$('#ch-d').onclick=()=>{st.dk=!st.dk;$('#ch-d').setAttribute('aria-pressed',st.dk);draw()};
+  if(sel().length<2)st.r='Max';
+  const ro=new ResizeObserver(draw);ro.observe(box);$('#mk').addEventListener('close',()=>ro.disconnect(),{once:true});draw()}
+
+$('#d-kpis').addEventListener('click',e=>{const k=e.target.closest('[data-m]');if(!k)return;const b=briefings[0];const r=(b.markt||[])[+k.dataset.m];if(!r)return;
+  const a=String(r.aenderung||'');const c=/^[−-]/.test(a)?'down':/^\+/.test(a)?'up':'';const hs=r.schlagzeilen||[];
+  const ku=kurse[r.kurs||r.name];
+  $('#mk-in').innerHTML=`<button class="x" id="mk-x" aria-label="Schließen">×</button><div class="small mute">${esc(r.name)} · ${esc(r.stand_eigen||(b.markt[0]||{}).stand||'')}</div>
+  <div class="big">${esc(r.wert||'–')} <span class="${c}" style="font-size:.55em">${esc(a)}</span></div>
+  ${ku?chartHTML(ku):''}
+  ${r.einfach?`<div class="lead"><b>Einfach erklärt</b>${esc(r.einfach)}</div>`:''}
+  ${(r.tops||[]).length||(r.flops||[]).length?`<h3 style="margin-top:16px">Tops und Flops</h3><div class="tfgrid"><div><h4 class="up">Gewinner</h4><ol class="tfl">${(r.tops||[]).map(tfRow).join('')}</ol></div><div><h4 class="down">Verlierer</h4><ol class="tfl">${(r.flops||[]).map(tfRow).join('')}</ol></div></div>`:''}
+  ${r.deka?`<div class="deka"><b>Einschätzung der Deka</b>${esc(r.deka)}</div>`:''}
+  <h3 style="margin-top:16px">Was hat den Wert bewegt?</h3>
+  ${hs.length?hs.map(h=>`<div class="hl"><b>${esc(h.titel)}</b>${h.text?`<p>${esc(h.text)}</p>`:''}${h.quelle?`<p class="small mute">${url(h.url)?`<a href="${url(h.url)}">${esc(h.quelle)}</a>`:esc(h.quelle)}</p>`:''}</div>`).join(''):'<p class="mute">Zu diesem Wert sind heute keine erklärenden Schlagzeilen hinterlegt.</p>'}`;
+  const d=$('#mk');try{d.showModal()}catch(err){d.setAttribute('open','')}
+  $('#mk-x').onclick=()=>d.close();if(ku)chartInit(ku);});
+$('#mk').addEventListener('click',e=>{if(e.target.id==='mk')e.target.close()});
+
+function renderNews(){
+  const sel=$('#n-sel');
+  if(!briefings.length){$('#n-out').innerHTML='<div class="empty">Das Archiv ist noch leer.</div>';sel.innerHTML='<option>Keine Briefings</option>';return}
+  if(sel.options.length!==briefings.length+1)sel.innerHTML='<option value="">Alle Ausgaben</option>'+briefings.map((b,i)=>`<option value="${i}">${esc(deDate(b.datum))} · ${esc(TYP[b.typ]||'Briefing')}</option>`).join('');
+  const kats=[...new Set(briefings.flatMap(b=>(b.items||[]).map(i=>i.kategorie)).filter(Boolean))].sort();
+  const ks=$('#n-kat'),cur=ks.value;ks.innerHTML='<option value="">Alle Kategorien</option>'+kats.map(k=>`<option>${esc(k)}</option>`).join('');ks.value=cur;
+  const q=$('#n-such').value.trim().toLowerCase(),k=ks.value,pick=sel.value;
+  const list=(pick===''?briefings:[briefings[+pick]]).map(b=>{const its=sortIt(b.items).filter(i=>(!k||i.kategorie===k)&&(!q||JSON.stringify(i).toLowerCase().includes(q)));
+    return its.length?`<h3 style="margin-top:24px">${esc(TYP[b.typ]||'Briefing')} · ${esc(deDate(b.datum))}</h3>${its.map(itemHTML).join('')}`:''}).join('');
+  $('#n-out').innerHTML=list||'<div class="empty">Keine Treffer.</div>';
+}
+['#n-sel','#n-kat'].forEach(s=>$(s).addEventListener('change',renderNews));$('#n-such').addEventListener('input',renderNews);
+
+/* Beratungsfolien: interaktive Grundfolien je Themenbereich */
+const rng=(id,l,min,max,st,v,f)=>`<label>${l}<span><input type="range" id="${id}" min="${min}" max="${max}" step="${st}" value="${v}" data-f="${f}"><output id="${id}-o"></output></span></label>`;
+const FMT={eur:v=>eur(+v),p:v=>pc(+v),p0:v=>pc(+v,0),j:v=>v+' J.',m:v=>eur(+v)+' mtl.'};
+const val=(el,id)=>+el.querySelector('#'+id).value;
+const ERB=[['Ehepartner / eingetr. Lebenspartner',1,500000],['Kind / Stiefkind',1,400000],['Enkel (Eltern leben)',1,200000],['Eltern (bei Erbschaft)',1,100000],['Geschwister, Nichte, Neffe',2,20000],['Andere Personen',3,20000]];
+const STUF=[[75000,7,15,30],[300000,11,20,30],[600000,15,25,30],[6000000,19,30,30],[13000000,23,35,50],[26000000,27,40,50],[Infinity,30,43,50]];
+const SCHRITTE=[['Kenntnisse und Erfahrungen','Welche Anlagen kennt der Kunde, welche hat er schon genutzt? Daraus folgt, welche Produkte überhaupt besprochen werden dürfen.'],['Finanzielle Verhältnisse','Einkommen, Vermögen, Verpflichtungen und vor allem: Welchen Verlust kann der Kunde tragen, ohne dass sein Leben sich ändert?'],['Anlageziele und Risikobereitschaft','Wofür ist das Geld gedacht, wie lange kann es liegen bleiben, wie viel Schwankung hält der Kunde aus?'],['Nachhaltigkeitspräferenzen','Seit August 2022 muss abgefragt werden, ob und in welchem Umfang Nachhaltigkeit berücksichtigt werden soll.'],['Geeignetheitserklärung','Vor Abschluss erhält der Kunde eine Erklärung, warum die Empfehlung zu ihm passt. Sie dokumentiert das Gespräch.']];
+const GRUND=[
+{t:'Zeit im Markt: wie Sparen und Zinseszins zusammenwirken',f:'Beispielrechnung mit gleichbleibender Rendite. Echte Märkte schwanken, Verluste sind möglich. Kosten und Steuern nicht berücksichtigt.',
+ h:()=>`<div class="ctl">${rng('a1','Einmalbetrag',0,500000,5000,50000,'eur')}${rng('a2','Monatliche Sparrate',0,5000,50,500,'eur')}${rng('a3','Angenommene Rendite p. a.',0,9,.5,5,'p')}${rng('a4','Anlagedauer',1,40,1,20,'j')}</div><div><div class="res" id="a-res"></div><div class="cols" id="a-cols"></div><div class="legend" style="margin-top:8px"><span><i style="background:var(--mute)"></i>Eingezahlt</span><span><i style="background:var(--red)"></i>Wertzuwachs</span></div></div>`,
+ c:el=>{const E=val(el,'a1'),R=val(el,'a2'),r=val(el,'a3')/100,J=val(el,'a4'),rm=Math.pow(1+r,1/12)-1;
+  const wert=y=>{let v=E;for(let m=0;m<y*12;m++)v=v*(1+rm)+R;return v};const ys=[...new Set([1,2,3,4,5,6].map(k=>Math.max(1,Math.round(J*k/6))))];
+  const W=wert(J),Z=E+R*12*J,max=Math.max(W,1);
+  el.querySelector('#a-res').innerHTML=`<div><span>Endwert</span><b>${eur(W)}</b></div><div><span>Eingezahlt</span><b>${eur(Z)}</b></div><div><span>Wertzuwachs</span><b>${eur(W-Z)}</b></div>`;
+  el.querySelector('#a-cols').innerHTML=ys.map(y=>{const w=wert(y),z=E+R*12*y;return `<div><i style="height:${Math.max(0,(w-z)/max*100)}%;background:var(--red);border-radius:6px 6px 0 0"></i><i style="height:${z/max*100}%;background:var(--mute)"></i><small>${y} J.</small></div>`}).join('')}},
+{t:'Erbschaftsteuer: Was vom Erbe beim Empfänger ankommt',f:'Vereinfacht nach §§ 15, 16, 19 ErbStG (Rechtsstand vor Verwendung prüfen). Ohne Härteausgleich, Versorgungsfreibetrag, Hausrat- und Objektbefreiungen. Keine Steuerberatung.',
+ h:()=>`<div class="ctl"><label>Wer erbt?<select id="b1">${ERB.map((e,i)=>`<option value="${i}"${i===1?' selected':''}>${esc(e[0])}</option>`).join('')}</select></label>${rng('b2','Wert des Erbes',0,5000000,25000,750000,'eur')}</div><div><div class="res" id="b-res"></div><div class="stack" id="b-bar"></div><div class="legend"><span><i style="background:var(--up)"></i>Freibetrag</span><span><i style="background:var(--mute)"></i>Netto steuerpflichtig</span><span><i style="background:var(--red)"></i>Steuer</span></div></div>`,
+ c:el=>{const e=ERB[val(el,'b1')],W=val(el,'b2'),fb=Math.min(W,e[2]),stpf=Math.floor(Math.max(0,W-e[2])/100)*100;const st=STUF.find(s=>stpf<=s[0]);const satz=stpf?st[e[1]]:0;const S=stpf*satz/100;
+  el.querySelector('#b-res').innerHTML=`<div><span>Freibetrag</span><b>${eur(e[2])}</b></div><div><span>Steuerklasse</span><b>${['','I','II','III'][e[1]]}</b></div><div><span>Steuersatz</span><b>${satz} %</b></div><div><span>Steuer</span><b>${eur(S)}</b></div>`;
+  const T=Math.max(W,1);el.querySelector('#b-bar').innerHTML=`<i style="width:${fb/T*100}%;background:var(--up)"></i><i style="width:${(W-fb-S)/T*100}%;background:var(--mute)"></i><i style="width:${S/T*100}%;background:var(--red)"></i>`}},
+{t:'Stresstest: Was ein Kursrückgang für das ganze Vermögen bedeutet',f:'Gedankenexperiment mit frei gewählten Rückgängen, keine Prognose. Zeigt, wie die Aufteilung das Gesamtrisiko bestimmt. Immobilien und Liquidität bleiben hier unverändert; Anteile über 100 % werden anteilig gekürzt.',
+ h:()=>`<div class="ctl">${rng('c0','Gesamtvermögen',100000,5000000,50000,1000000,'eur')}${rng('c1','Anteil Aktien',0,100,5,40,'p0')}${rng('c2','Anteil Anleihen',0,100,5,25,'p0')}${rng('c3','Anteil Immobilien',0,100,5,25,'p0')}${rng('c4','Angenommener Aktienrückgang',0,50,5,20,'p0')}${rng('c5','Angenommener Rückgang Anleihen',0,15,1,3,'p0')}</div><div><div class="res" id="c-res"></div><div class="stack" id="c-bar"></div><div class="legend"><span><i style="background:var(--red)"></i>Aktien</span><span><i style="background:var(--deka)"></i>Anleihen</span><span><i style="background:#b38b59"></i>Immobilien</span><span><i style="background:var(--mute)"></i>Liquidität</span></div></div>`,
+ c:el=>{const V=val(el,'c0');let a=val(el,'c1'),b=val(el,'c2'),i=val(el,'c3');const s=a+b+i;if(s>100){a=a*100/s;b=b*100/s;i=i*100/s}const l=100-a-b-i;
+  const L=V*(a/100*val(el,'c4')/100+b/100*val(el,'c5')/100);
+  el.querySelector('#c-res').innerHTML=`<div><span>Liquidität</span><b>${pc(l,0)}</b></div><div><span>Rückgang gesamt</span><b>−${eur(L)}</b></div><div><span>In Prozent</span><b>−${pc(L/V*100)}</b></div>`;
+  el.querySelector('#c-bar').innerHTML=`<i style="width:${a}%;background:var(--red)"></i><i style="width:${b}%;background:var(--deka)"></i><i style="width:${i}%;background:#b38b59"></i><i style="width:${l}%;background:var(--mute)"></i>`}},
+{t:'Kaufkraft: Was Inflation aus einem Guthaben macht',f:'Gleichbleibende Raten angenommen. Realzins = (1 + Zins) ÷ (1 + Inflation) − 1. Steuern nicht berücksichtigt.',
+ h:()=>`<div class="ctl">${rng('d1','Guthaben heute',10000,1000000,10000,100000,'eur')}${rng('d2','Zins p. a.',0,6,.25,2,'p')}${rng('d3','Inflation p. a.',0,8,.1,3,'p')}${rng('d4','Zeitraum',1,30,1,10,'j')}</div><div><div class="res" id="d-res"></div><div class="cols" id="d-cols" style="height:180px"></div></div>`,
+ c:el=>{const B=val(el,'d1'),z=val(el,'d2')/100,i=val(el,'d3')/100,J=val(el,'d4');const N=B*Math.pow(1+z,J),K=N/Math.pow(1+i,J),rz=((1+z)/(1+i)-1)*100,mx=Math.max(B,N,K);
+  el.querySelector('#d-res').innerHTML=`<div><span>Kontostand dann</span><b>${eur(N)}</b></div><div><span>Kaufkraft in heutigem Geld</span><b>${eur(K)}</b></div><div><span>Realzins p. a.</span><b class="${rz<0?'down':'up'}">${pc(rz,2)}</b></div>`;
+  el.querySelector('#d-cols').innerHTML=[['Heute',B,'var(--mute)'],['Kontostand',N,'var(--ink)'],['Kaufkraft',K,'var(--red)']].map(([n,v,c])=>`<div><i style="height:${v/mx*100}%;background:${c};border-radius:6px 6px 0 0"></i><small>${n}</small></div>`).join('')}},
+{t:'Immobilienfinanzierung: Rate, Zinsen und Restschuld',f:'Annuitätendarlehen mit monatlicher Zahlung, ohne Sondertilgung und Nebenkosten. Konditionen sind Beispielwerte.',
+ h:()=>`<div class="ctl">${rng('e1','Darlehen',50000,1500000,10000,400000,'eur')}${rng('e2','Sollzins p. a.',1,7,.05,3.8,'p')}${rng('e3','Anfängliche Tilgung p. a.',1,6,.25,2,'p')}${rng('e4','Zinsbindung',5,20,1,10,'j')}</div><div><div class="res" id="e-res"></div><div class="stack" id="e-bar"></div><div class="legend"><span><i style="background:var(--up)"></i>Getilgt</span><span><i style="background:var(--red)"></i>Zinsen bezahlt</span><span><i style="background:var(--mute)"></i>Restschuld</span></div></div>`,
+ c:el=>{const D=val(el,'e1'),s=val(el,'e2')/100,t=val(el,'e3')/100,J=val(el,'e4'),rate=D*(s+t)/12;let rest=D,zs=0;for(let m=0;m<J*12&&rest>0;m++){const z=rest*s/12;zs+=z;rest=Math.max(0,rest-(rate-z))}
+  el.querySelector('#e-res').innerHTML=`<div><span>Monatsrate</span><b>${eur(rate)}</b></div><div><span>Zinsen bis Ende Bindung</span><b>${eur(zs)}</b></div><div><span>Restschuld nach ${J} J.</span><b>${eur(rest)}</b></div>`;
+  const T=D+zs;el.querySelector('#e-bar').innerHTML=`<i style="width:${(D-rest)/T*100}%;background:var(--up)"></i><i style="width:${zs/T*100}%;background:var(--red)"></i><i style="width:${rest/T*100}%;background:var(--mute)"></i>`}},
+{t:'Entnahmeplan: Wie lange reicht das Vermögen im Ruhestand?',f:'Gleichbleibende Rendite angenommen, Entnahme steigt jährlich mit der Inflation. Steuern und Kosten nicht berücksichtigt.',
+ h:()=>`<div class="ctl">${rng('g1','Vermögen zu Rentenbeginn',50000,3000000,25000,500000,'eur')}${rng('g2','Entnahme pro Monat',250,15000,50,2500,'m')}${rng('g3','Angenommene Rendite p. a.',0,7,.25,3,'p')}${rng('g4','Inflation p. a.',0,5,.25,2,'p')}</div><div><div class="res" id="g-res"></div><div class="fig" id="g-fig"></div></div>`,
+ c:el=>{const K=val(el,'g1'),E=val(el,'g2'),r=val(el,'g3')/100,inf=val(el,'g4')/100,rm=Math.pow(1+r,1/12)-1;let v=K,e=E,pts=[[0,K]],leer=null;
+  for(let m=1;m<=480;m++){if(m%12===1&&m>1)e*=1+inf;v=v*(1+rm)-e;if(v<=0){v=0;leer=m;pts.push([m/12,0]);break}if(m%12===0)pts.push([m/12,v])}
+  el.querySelector('#g-res').innerHTML=`<div><span>Reicht etwa</span><b>${leer?(leer/12).toLocaleString('de-DE',{maximumFractionDigits:1})+' Jahre':'über 40 Jahre'}</b></div><div><span>Entnahme im 10. Jahr</span><b>${eur(E*Math.pow(1+inf,9))}</b></div>`;
+  const s=el.querySelector('#g-fig');const draw=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W)return;const l=8,rr=8,t=10,bt=22,mx=Math.max(...pts.map(p=>p[1]),1),X=y=>l+y/40*(W-l-rr),Y=v=>t+(1-v/mx)*(H-t-bt);
+   const d=pts.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join(' ');const last=pts[pts.length-1];
+   s.innerHTML=`<svg viewBox="0 0 ${W} ${H}"><line x1="${l}" x2="${W-rr}" y1="${H-bt}" y2="${H-bt}" stroke="var(--line)"/>${[0,10,20,30,40].map(y=>`<text x="${X(y)}" y="${H-6}" font-size="13" fill="var(--mute)" text-anchor="${y?y===40?'end':'middle':'start'}">${y} J.</text>`).join('')}<path d="${d} L${X(last[0])} ${H-bt} L${X(0)} ${H-bt}Z" fill="var(--soft)"/><path d="${d}" fill="none" stroke="var(--red)" stroke-width="3"/></svg>`};
+  s._draw=draw;draw();if(!s._ro){s._ro=new ResizeObserver(()=>s._draw());s._ro.observe(s)}}},
+{t:'Der Weg zur Anlageempfehlung: die Geeignetheitsprüfung',f:'Nach WpHG und MiFID II. Schritt antippen, um ihn in Kundensprache zu erklären.',
+ h:()=>`<div class="steps" id="h-steps">${SCHRITTE.map((s,i)=>`<button data-s="${i}" aria-pressed="${i===0}"><i>${i+1}</i>${esc(s[0])}</button>`).join('')}</div><div class="lead" id="h-txt" style="align-self:stretch;font-size:18px"></div>`,
+ c:el=>{const on=el.querySelector('[aria-pressed=true]');el.querySelector('#h-txt').innerHTML=`<b>Schritt ${+on.dataset.s+1}</b>${esc(SCHRITTE[+on.dataset.s][1])}`},
+ b:(el,c)=>el.querySelector('#h-steps').addEventListener('click',e=>{const x=e.target.closest('[data-s]');if(!x)return;el.querySelectorAll('[data-s]').forEach(y=>y.setAttribute('aria-pressed',y===x));c(el)})},
+{t:'Einlagensicherung: Wie Guthaben geschützt sind',f:'Gesetzliche Einlagensicherung nach EinSiG: bis 100.000 € je Kunde und Institut. Die Institutssicherung der Sparkassen-Finanzgruppe soll zusätzlich die Zahlungsfähigkeit der Institute selbst sichern. Wertpapiere im Depot bleiben Eigentum des Kunden.',
+ h:()=>`<div class="ctl">${rng('k1','Guthaben bei einer Bank',10000,1000000,10000,250000,'eur')}</div><div><div class="res" id="k-res"></div><div class="stack" id="k-bar"></div><div class="legend"><span><i style="background:var(--up)"></i>Gesetzlich gedeckt</span><span><i style="background:var(--mute)"></i>Darüber hinaus</span></div></div>`,
+ c:el=>{const G=val(el,'k1'),g=Math.min(G,100000);el.querySelector('#k-res').innerHTML=`<div><span>Gesetzlich gesichert</span><b>${eur(g)}</b></div><div><span>Darüber</span><b>${eur(G-g)}</b></div>`;
+  el.querySelector('#k-bar').innerHTML=`<i style="width:${g/G*100}%;background:var(--up)"></i><i style="width:${(G-g)/G*100}%;background:var(--mute)"></i>`}}];
+
+const T=(titel,text,basis)=>({titel,text,basis});
+const TIPPS=[
+ [T('Freistellungsaufträge richtig verteilen','Der Sparer-Pauschbetrag (1.000 €, bei Zusammenveranlagung 2.000 €) gilt nur so weit, wie Freistellungsaufträge erteilt sind. Bei mehreren Banken die Aufteilung jährlich an die erwarteten Erträge anpassen.','§ 20 Abs. 9, § 44a EStG'),
+  T('Teilfreistellung bei Fonds','Bei Aktienfonds sind für Privatanleger 30 % der Erträge steuerfrei, bei Mischfonds 15 %. Das wirkt automatisch, sollte aber beim Renditevergleich mit Direktanlagen berücksichtigt werden.','§ 20 InvStG'),
+  T('Vorabpauschale im Januar einplanen','Für thesaurierende Fonds wird Anfang Januar die Vorabpauschale belastet. Ohne Guthaben auf dem Verrechnungskonto oder ohne Freistellungsauftrag kann es zu einer Lastschrift kommen.','§ 18 InvStG'),
+  T('Günstigerprüfung beantragen','Liegt der persönliche Steuersatz unter 25 %, kann die Kapitalertragsteuer über die Steuererklärung teilweise zurückgeholt werden, etwa bei Rentnern mit geringen übrigen Einkünften.','§ 32d Abs. 6 EStG'),
+  T('NV-Bescheinigung für Kinder und Geringverdiener','Wer voraussichtlich keine Einkommensteuer zahlt, kann beim Finanzamt eine Nichtveranlagungs-Bescheinigung beantragen. Dann behält die Bank keine Steuer ein.','§ 44a Abs. 2 EStG')],
+ [T('Freibeträge alle zehn Jahre nutzen','Schenkungen innerhalb von zehn Jahren werden zusammengerechnet. Wer früh beginnt, kann die persönlichen Freibeträge mehrfach nutzen, z. B. 400.000 € je Kind und Elternteil.','§ 14, § 16 ErbStG'),
+  T('Familienheim steuerfrei übertragen','Das selbst genutzte Familienheim kann zu Lebzeiten steuerfrei an den Ehepartner geschenkt werden. Beim Erbfall gelten für Ehepartner und Kinder Befreiungen mit Bedingungen, u. a. zehn Jahre Selbstnutzung und bei Kindern 200 m² Wohnfläche.','§ 13 Abs. 1 Nr. 4a bis 4c ErbStG'),
+  T('Schenken unter Nießbrauchsvorbehalt','Behält der Schenker die Erträge (z. B. Mieten oder Dividenden), mindert der Wert des Nießbrauchs den steuerpflichtigen Wert der Schenkung. So lassen sich höhere Werte innerhalb der Freibeträge übertragen.','§ 10 ErbStG, BewG'),
+  T('Güterstandsschaukel prüfen','Wird die Zugewinngemeinschaft beendet und der Zugewinn ausgeglichen, ist dieser Ausgleich nicht schenkungsteuerpflichtig. Das ist eine anerkannte, aber notariell aufwendige Gestaltung.','§ 5 ErbStG'),
+  T('Pflegefreibetrag','Wer den Erblasser unentgeltlich gepflegt hat, erhält zusätzlich bis zu 20.000 € steuerfrei. Pflege daher dokumentieren.','§ 13 Abs. 1 Nr. 9 ErbStG')],
+ [T('Vorsorgevollmacht und Bankvollmacht','Eine Vorsorgevollmacht regelt die Vertretung bei Krankheit. Viele Banken verlangen zusätzlich eine eigene Konto- und Depotvollmacht. Am besten beides rechtzeitig klären, auch über den Tod hinaus.','BGB, Bankpraxis'),
+  T('Rebalancing statt Bauchgefühl','Die Aufteilung verschiebt sich mit den Kursen. Regelmäßig auf die vereinbarte Zielaufteilung zurückzuführen, begrenzt das Risiko und verhindert prozyklisches Handeln.','Anlagepraxis'),
+  T('Kosten ansehen','Kunden erhalten vor und nach dem Kauf eine Aufstellung aller Kosten. Laufende Kosten wirken über Jahre wie eine geringere Rendite.','Kostentransparenz nach MiFID II'),
+  T('Depot auf den Namen des Kindes','Erträge im Kinderdepot nutzen den eigenen Sparer-Pauschbetrag und Grundfreibetrag des Kindes. Das Geld gehört dann aber dem Kind; ab 18 verfügt es selbst darüber.','EStG, BGB'),
+  T('Liquiditätsreserve festlegen','Eine Reserve für mehrere Monatsausgaben verhindert, dass Wertpapiere in einer Schwächephase verkauft werden müssen.','Faustregel der Finanzplanung')],
+ [T('Laufzeitentreppe bei Festgeld','Wer Geld auf mehrere Laufzeiten verteilt, hat regelmäßig Beträge frei und kann sie zu dann aktuellen Zinsen neu anlegen.','Anlagepraxis'),
+  T('Auf den Realzins achten','Entscheidend ist der Zins nach Inflation. Liegt die Inflation über dem Zins, sinkt die Kaufkraft trotz Zinsertrag.','Volkswirtschaftliche Grundlage'),
+  T('Anleihekurse und Zinsen','Steigen die Zinsen, fallen die Kurse laufender Anleihen. Wer bis zur Fälligkeit hält, erhält bei intakter Bonität 100 % zurück; Zwischenschwankungen sind dann Buchverluste.','Anleihemathematik'),
+  T('Lockangebote prüfen','Hohe Tagesgeldzinsen gelten oft nur für Neukunden und begrenzte Zeit. Auch die Einlagensicherung des Instituts prüfen.','Verbraucherpraxis')],
+ [T('Spekulationsfrist bei Immobilien','Ein Verkaufsgewinn ist steuerfrei nach zehn Jahren Haltedauer oder wenn die Immobilie im Verkaufsjahr und den beiden Vorjahren selbst bewohnt wurde.','§ 23 Abs. 1 Nr. 1 EStG'),
+  T('Kündigungsrecht nach zehn Jahren','Darlehen mit langer Zinsbindung können zehn Jahre nach vollständiger Auszahlung mit sechs Monaten Frist ohne Vorfälligkeitsentschädigung gekündigt werden.','§ 489 Abs. 1 Nr. 2 BGB'),
+  T('Anschaffungsnahe Herstellungskosten','Bei vermieteten Objekten werden Renovierungen in den ersten drei Jahren nach Kauf nicht sofort abgezogen, wenn sie 15 % der Gebäudekosten (ohne USt.) übersteigen. Zeitplanung lohnt sich.','§ 6 Abs. 1 Nr. 1a EStG'),
+  T('Vermietung an Angehörige','Beträgt die Miete mindestens 66 % der ortsüblichen Miete, sind die Werbungskosten voll abziehbar. Darunter wird gekürzt bzw. eine Prognose nötig.','§ 21 Abs. 2 EStG'),
+  T('Anschlussfinanzierung früh planen','Forward-Darlehen sichern einen Zins für die Zeit nach der Zinsbindung. Banken bieten sie üblicherweise mehrere Jahre im Voraus an, gegen Zinsaufschlag.','Finanzierungspraxis')],
+ [T('Rentenabschläge ausgleichen','Ab 50 Jahren können freiwillige Sonderzahlungen in die gesetzliche Rente geleistet werden, um Abschläge eines früheren Rentenbeginns auszugleichen. Vorher Auskunft der Rentenversicherung einholen.','§ 187a SGB VI'),
+  T('Renteninformation lesen','Die jährliche Renteninformation zeigt den erwarteten Anspruch. Daraus lässt sich die Versorgungslücke berechnen, Grundlage jedes Ruhestandsgesprächs.','Deutsche Rentenversicherung'),
+  T('Basisrente als Sonderausgabe','Beiträge zur Basisrente sind bis zum Höchstbetrag als Sonderausgaben abziehbar. Interessant vor allem für Selbstständige und Gutverdiener; das Kapital ist nicht vererbbar und nicht beleihbar.','§ 10 Abs. 1 Nr. 2b, Abs. 3 EStG'),
+  T('Aktivrente','Seit 2026 können Arbeitnehmer nach Erreichen der Regelaltersgrenze bis zu 2.000 € im Monat steuerfrei hinzuverdienen. Details und Voraussetzungen vor Gesprächen prüfen.','Aktivrentengesetz'),
+  T('Topf-Strategie für Entnahmen','Ein Liquiditätstopf für die nächsten ein bis drei Jahre gibt Ruhe in Schwächephasen; der Rest bleibt langfristig angelegt.','Anlagepraxis')],
+ [T('Geeignetheitserklärung aufheben','Sie dokumentiert, warum eine Empfehlung passt. Kunden sollten sie aufbewahren und bei veränderter Lebenslage eine neue Beratung verlangen.','§ 64 Abs. 4 WpHG'),
+  T('Lebensänderungen melden','Heirat, Erbschaft, Ruhestand oder Krankheit ändern Risikotragfähigkeit und Ziele. Das Kundenprofil muss dann aktualisiert werden.','WpHG-Beratungspflichten'),
+  T('Schlichtung statt Streit','Bei Beschwerden über eine Sparkasse kann die Schlichtungsstelle beim DSGV angerufen werden, bei Wertpapierfragen auch die BaFin.','Verbraucherstreitbeilegung'),
+  T('Nachhaltigkeit ehrlich abfragen','Die Frage nach Nachhaltigkeitspräferenzen ist Pflicht. Ein „egal“ ist zulässig und muss nicht verteidigt werden.','MiFID II, delegierte VO (EU) 2021/1253')],
+ [T('100.000 € je Bank und Kunde','Die gesetzliche Einlagensicherung schützt bis 100.000 € pro Person und Institut. Gemeinschaftskonten zählen anteilig je Inhaber.','EinSiG'),
+  T('Vorübergehend höherer Schutz','Bei bestimmten Lebensereignissen, z. B. Verkauf einer privat genutzten Immobilie, sind Einlagen bis 500.000 € für sechs Monate geschützt.','§ 8 Abs. 2 EinSiG'),
+  T('Wertpapiere gehören dem Kunden','Wertpapiere im Depot zählen nicht zum Vermögen der Bank. Fondsvermögen ist zusätzlich Sondervermögen der Fondsgesellschaft.','DepotG, KAGB'),
+  T('Keine TAN am Telefon','Banken fragen nie per Telefon, E-Mail oder SMS nach PIN oder TAN. Im Zweifel auflegen und die Bank über die bekannte Nummer anrufen.','Sicherheitshinweis')]];
+
+let fk=0;try{fk=+(localStorage.getItem('pbh-kat')||0)||0}catch(e){}
+$('#f-kats').innerHTML=KATS.map((k,i)=>`<button data-k="${i}" aria-pressed="${i===fk}">${esc(k.s)}</button>`).join('');
+$('#f-kats').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;fk=+b.dataset.k;try{localStorage.setItem('pbh-kat',fk)}catch(x){}document.querySelectorAll('#f-kats button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderDeck()});
+function tagesFolien(i){const b=briefings[0];if(!b)return[];
+  const eig=(b.folien||[]).filter(f=>katIdx(f.kategorie)===i);
+  if(eig.length)return eig.map(f=>({kick:'Heute · '+deDate(b.datum),t:f.titel,msg:f.botschaft,pts:f.punkte||[],deka:f.deka,foot:f.quelle||''}));
+  return (b.items||[]).filter(it=>katIdx(it.kategorie)===i).map(it=>({kick:'Heute · '+deDate(b.datum),t:it.titel,msg:it.einfach||it.relevanz||it.was,pts:[],deka:it.deka,foot:'Quelle: '+(it.quellen||[]).map(q=>q.name).slice(0,2).join(' · ')}))}
+function renderDeck(){const g=GRUND[fk],tf=tagesFolien(fk);
+  const tHTML=tf.map(f=>`<section class="slide"><div class="kick">${esc(f.kick)}</div><h3>${esc(f.t)}</h3><p class="msg">${esc(f.msg)}</p>${f.pts.length?'<ul>'+f.pts.map(p=>`<li>${esc(p)}</li>`).join('')+'</ul>':''}${f.deka?`<div class="deka" style="max-width:62ch"><b>Einschätzung der Deka</b>${esc(f.deka)}</div>`:''}<div class="foot">${esc(f.foot)}</div></section>`).join('');
+  const leer=tf.length?'':`<section class="slide"><div class="kick">Heute</div><h3>${esc(KATS[fk].k)}</h3><p class="msg mute">Im aktuellen Briefing gibt es zu diesem Bereich keine neue Meldung. Die interaktive Folie steht trotzdem bereit.</p></section>`;
+  const neu=((briefings[0]||{}).tipps||[]).filter(x=>katIdx(x.kategorie)===fk);
+  const tipps=neu.map(x=>Object.assign({neu:1},x)).concat(TIPPS[fk]);
+  const tipHTML=`<section class="slide"><div class="kick">Tipps und Tricks</div><h3>Was Kunden in diesem Bereich oft übersehen</h3><div class="tips">${tipps.map(x=>`<div class="tip${x.neu?' neu':''}"><b>${x.neu?'Aktuell: ':''}${esc(x.titel)}</b><p>${esc(x.text)}</p>${x.basis?`<small>${esc(x.basis)}</small>`:''}</div>`).join('')}</div><div class="foot">Allgemeine Hinweise, keine Steuer- oder Rechtsberatung. Rechtsstand vor dem Gespräch prüfen; im Einzelfall Steuerberater oder Notar einbeziehen.</div></section>`;
+  $('#f-track').innerHTML=tHTML+leer+`<section class="slide" id="f-g"><div class="kick">Zum gemeinsamen Durchrechnen</div><h3>${esc(g.t)}</h3><div class="calc">${g.h()}</div><div class="foot">${esc(g.f)}</div></section>`+tipHTML;
+  const el=$('#f-g');const calc=()=>{el.querySelectorAll('input[type=range]').forEach(r=>{const o=el.querySelector('#'+r.id+'-o');if(o)o.textContent=FMT[r.dataset.f](r.value)});g.c(el)};
+  el.addEventListener('input',calc);if(g.b)g.b(el,g.c);calc();$('#f-track').scrollLeft=0;cnt()}
+const slides=()=>[...$('#f-track').children];
+const cur=()=>{const t=$('#f-track');return Math.round(t.scrollLeft/Math.max(1,t.clientWidth))};
+function cnt(){$('#f-cnt').textContent='Folie '+(cur()+1)+' von '+slides().length+' · '+KATS[fk].k}
+function go(d){const s=slides(),i=Math.max(0,Math.min(s.length-1,cur()+d));$('#f-track').scrollTo({left:i*$('#f-track').clientWidth,behavior:'smooth'})}
+$('#f-prev').onclick=()=>go(-1);$('#f-next').onclick=()=>go(1);
+$('#f-track').addEventListener('scroll',()=>{clearTimeout(cnt._t);cnt._t=setTimeout(cnt,80)});
+$('#f-deck').addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;if(e.key==='ArrowRight'){go(1);e.preventDefault()}if(e.key==='ArrowLeft'){go(-1);e.preventDefault()}});
+$('#f-full').onclick=async()=>{const d=$('#f-deck');try{if(document.fullscreenElement)await document.exitFullscreen();else await d.requestFullscreen()}catch(e){$('#f-full').textContent='Vollbild nicht verfügbar'}};
+document.addEventListener('fullscreenchange',()=>{$('#f-full').textContent=document.fullscreenElement?'Beenden':'Präsentieren'});
+
+
+/* Laden: Daten aus data/*.json, Neuladen beim Zurückkehren in die App */
+const sortB=a=>a.sort((x,y)=>x.datum===y.datum?((x.typ==='freitag')-(y.typ==='freitag')):(x.datum<y.datum?1:-1));
+const holen=p=>fetch(p+'?t='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
+let ladeZeit=0,laedt=false,ersterLauf=true;
+async function laden(){if(laedt)return;laedt=true;
+  const to=setTimeout(()=>{if(ersterLauf)$('#d-meta').textContent='Laden dauert ungewöhnlich lange …'},10000);
+  try{const [b,k]=await Promise.all([holen('data/briefings.json'),holen('data/kurse.json').catch(()=>({}))]);
+    const nb=sortB(Array.isArray(b)?b:[]);const nk={};Object.keys(k||{}).forEach(id=>{const x=k[id];nk[id]=x;if(x&&x.name)nk[x.name]=x});
+    const neu=JSON.stringify(nb)!==JSON.stringify(briefings);kurse=nk;ladeZeit=Date.now();
+    if(neu||ersterLauf){briefings=nb;if(!$('#mk').open)renderDashboard();renderNews();if(location.hash==='#folien')renderDeck()}}
+  catch(e){if(ersterLauf||!briefings.length)$('#d-meta').textContent='Daten konnten nicht geladen werden. Bitte Verbindung prüfen und später erneut öffnen.'}
+  finally{clearTimeout(to);laedt=false;ersterLauf=false}}
+renderDashboard();renderNews();route();laden();
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-ladeZeit>30000)laden()});
+addEventListener('pageshow',e=>{if(e.persisted)laden()});
+}
+</script>
+</body>
+</html>
