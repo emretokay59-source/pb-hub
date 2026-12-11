@@ -198,8 +198,8 @@ dialog::backdrop{background:rgba(10,12,16,.45)}
 .reveal{opacity:0;transform:translateY(14px);transition:opacity .5s ease,transform .5s ease}.reveal.da{opacity:1;transform:none}
 /* Laufband */
 .ticker{position:relative;overflow:hidden;margin:0 0 14px;border-radius:999px;background:var(--card);border:1px solid var(--line);box-shadow:0 1px 2px rgba(13,22,64,.04);-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
-.ticker .bahn{display:flex;width:max-content;animation:lauf var(--dauer,60s) linear infinite}
-.ticker:hover .bahn,.ticker.halt .bahn{animation-play-state:paused}
+.ticker .bahn{display:flex;width:max-content;animation:lauf var(--dauer,60s) linear infinite;will-change:transform}
+@media(hover:hover) and (pointer:fine){.ticker:hover .bahn{animation-play-state:paused}}
 @keyframes lauf{to{transform:translateX(-50%)}}
 .ticker button{flex:none;display:inline-flex;align-items:baseline;gap:8px;background:none;border:0;padding:9px 16px;cursor:pointer;color:var(--ink);font-size:14px;white-space:nowrap;border-right:1px solid var(--line)}
 .ticker button span{color:var(--mute);font-weight:500}.ticker button b{font-weight:700}.ticker button em{font-style:normal;font-weight:700;font-size:13px}
@@ -231,7 +231,7 @@ dialog::backdrop{background:rgba(10,12,16,.45)}
 .tfc{transition:transform .2s,box-shadow .2s}.tfc:hover{transform:translateY(-2px);box-shadow:0 14px 28px -16px rgba(13,22,64,.35)}
 .mu-r{border-radius:12px;transition:background .15s}
 @media(max-width:700px){.stimmung .skala{width:70px}.stimmung{gap:8px;font-size:13px;padding-right:28px}.ticker{margin:0 -16px 12px;border-radius:0;border-left:0;border-right:0}.kpi{flex:0 0 44%}}
-@media (prefers-reduced-motion:reduce){.ticker .bahn{animation:none}.ticker{overflow-x:auto}.reveal{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.ticker .bahn{animation:lauf var(--dauer,60s) linear infinite!important}.reveal{opacity:1;transform:none}}
 
 /* App */
 .rf{flex:none;width:40px;height:40px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;display:grid;place-items:center;color:var(--ink);padding:0}
@@ -567,8 +567,6 @@ function renderTicker(){const box=$('#tick');const W=markt&&markt.werte;if(!W){b
   const one=ids.map(id=>{const w=W[id];const c=w.gruppe==='Zinsen'?(w.wert>w.vortag?'up':w.wert<w.vortag?'down':''):kl(w.aenderung);return `<button data-id="${esc(id)}"><span>${esc(w.name.replace(/ \(.*\)$/,''))}</span><b>${esc(wertTxt(w))}</b><em class="${c}">${esc(chgTxt(w))}</em></button>`}).join('');
   box.hidden=false;$('#tick-b').innerHTML=one+one.replace(/<button /g,'<button tabindex="-1" aria-hidden="true" ');$('#tick-b').style.setProperty('--dauer',(ids.length*4.5)+'s')}
 $('#tick').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)zeigeWert(b.dataset.id)});
-$('#tick').addEventListener('touchstart',()=>$('#tick').classList.add('halt'),{passive:true});
-$('#tick').addEventListener('touchend',()=>setTimeout(()=>$('#tick').classList.remove('halt'),2500),{passive:true});
 function renderExtras(){const h=new Date().getHours();const g=h<11?'Guten Morgen':h<18?'Guten Tag':'Guten Abend';
   $('#d-gruss').innerHTML=`<span>${g}</span><span style="opacity:.6">·</span><span>${esc(new Date().toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'}))}</span>`;
   renderTicker();
