@@ -1,6 +1,6 @@
 /* Service Worker des Private Banking Hub: Offline-Betrieb und schnelle Starts.
    Bei jeder Änderung an index.html o. Ä. VERSION erhöhen. */
-const VERSION = 'pbh-2026-12-11-1';
+const VERSION = 'pbh-2026-12-11-2';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {

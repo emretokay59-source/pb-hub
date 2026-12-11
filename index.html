@@ -311,7 +311,7 @@ input[type=range]{width:100%;accent-color:var(--red);height:28px;border:0;backgr
 <section class="view" id="v-handbuch">
   <div id="h-list">
     <h2>Wissenshandbuch</h2>
-    <p class="mute">10 Teile, <span id="h-count"></span> Einheiten. Kapitel antippen, um es in Claude erarbeiten zu lassen oder dazu zu üben.</p>
+    <p class="mute">10 Teile, <span id="h-count"></span> Einheiten. Kapitel antippen zum Lesen und Üben. Neue Kapitel kommen nach und nach als KI-Entwurf dazu; freigegeben werden sie im Artifact.</p>
     <input id="h-such" placeholder="Kapitel suchen" style="width:100%;min-height:44px;padding:8px 12px;margin:8px 0 12px">
     <div id="h-teile"></div>
   </div>
@@ -320,7 +320,7 @@ input[type=range]{width:100%;accent-color:var(--red);height:28px;border:0;backgr
 
 <section class="view" id="v-lernen">
   <h2>Lernakademie</h2>
-  <p class="mute">Höchstens 20 Minuten am Tag. Versäumte Tage erzeugen keinen Rückstand. Das Training läuft in Claude; Fortschritt und Wiederholungsplan speichert dieses Gerät.</p>
+  <p class="mute">Höchstens 20 Minuten am Tag. Versäumte Tage erzeugen keinen Rückstand. Das Training läuft direkt in der App; Fortschritt und Wiederholungsplan speichert dieses Gerät.</p>
   <div class="row" style="margin:12px 0 20px">
     <select id="l-thema" style="flex:1;min-height:44px;padding:6px 10px"></select>
     <select id="l-stufe" style="min-height:44px;padding:6px 10px">
@@ -659,55 +659,79 @@ function md(s){const L=esc(s).split('\n');let h='',list=false;
     if(/^#{1,3} /.test(t)){const n=t.match(/^#+/)[0].length;h+=`<h${n+1}>${inl(t.replace(/^#+ /,''))}</h${n+1}>`}else if(t)h+='<p>'+inl(t)+'</p>'}
   return h+(list?'</ul>':'')}
 function inl(s){return s.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\[prüfen([^\]]*)\]/g,'<mark>[prüfen$1]</mark>')}
-function status(k){const d=kapDocs[k.id];if(!d)return['geplant',''];if(d.entwurf&&!d.inhalt)return['Entwurf zur Freigabe','entwurf'];if(d.entwurf)return['v'+d.version+' · neuer Entwurf','entwurf'];return['v'+d.version+' · freigegeben','freigegeben']}
+function status(k){const d=kapDocs[k.id];if(!d)return['geplant',''];const q=d.fragen?' · Quiz':'';if(d.status==='freigegeben')return['v'+(d.version||1)+' · freigegeben'+q,'freigegeben'];return['KI-Entwurf'+q,'entwurf']}
+/* Kapitel: Übersicht aus data/kapitel/index.json, Volltext je Kapitel aus data/kapitel/<id>.json */
+const kapFull={};
+async function kapLaden(id){if(kapFull[id])return kapFull[id];if(!kapDocs[id])return null;
+  try{const d=await holen('data/kapitel/'+encodeURIComponent(id)+'.json');kapFull[id]=d;return d}catch(e){return null}}
+const anzQuiz=()=>Object.values(kapDocs).filter(d=>d&&d.fragen).length;
 function renderTeile(){const q=$('#h-such').value.trim().toLowerCase();
   $('#h-teile').innerHTML=TEILE.map(([t,tn])=>{const ks=KAP.filter(k=>k.teil===t&&(!q||k.titel.toLowerCase().includes(q)));if(!ks.length)return'';
-    const fr=ks.filter(k=>kapDocs[k.id]&&kapDocs[k.id].inhalt).length;
+    const fr=ks.filter(k=>kapDocs[k.id]).length;
     return `<details class="teil"${q?' open':''}><summary>Teil ${t} · ${esc(tn)} <span class="mute small" style="margin-left:auto">${fr}/${ks.length}</span></summary>${ks.map(k=>{const [s,c]=status(k);return `<button class="kap" data-k="${k.id}"><span>${k.nr} ${esc(k.titel)}</span><span class="st ${c}">${esc(s)}</span></button>`}).join('')}</details>`}).join('')}
 $('#h-such').addEventListener('input',renderTeile);
 $('#h-teile').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)openKap(b.dataset.k)});
-function kapPrompt(k){const d=kapDocs[k.id]||{};
-  return REGELN+`\n\nSchreibe das Handbuchkapitel "${k.nr} ${k.titel}" (Teil ${k.teil}: ${k.teilName}) für ein Private-Banking-Handbuch auf hohem fachlichem Niveau, praxisnah. Genau diese zehn Abschnitte als Überschriften: 1. Grundlagen und Definition, 2. Fachliche Vertiefung, 3. Rechtliche Grundlagen, 4. Steuerliche Behandlung, 5. Praxisfälle und Berechnungen (mit erfundenen Personen und nachvollziehbarer Rechnung), 6. Chancen und Risiken, 7. Beratungsfragen und Lösungsansätze, 8. Typische Kundenfragen mit Musterantworten, 9. Wissensüberprüfung (5 Fragen mit Lösungen), 10. Quellen und Prüfdatum (nur Gesetze und Behörden, die du sicher kennst; Prüfdatum: offen).${k.teil==='IX'?' Für diesen Teil: nur allgemein öffentlich Bekanntes, jede Aussage als [öffentlich bestätigt], [Annahme] oder [zu prüfen] kennzeichnen.':''}${d.inhalt?'\n\nBisherige Fassung zum Überarbeiten:\n'+d.inhalt.slice(0,3500):''}`}
-function openKap(id){const k=KAP.find(x=>x.id===id),d=kapDocs[id]||{};
+function kapPrompt(k,d){d=d||{};const text=d.inhalt||d.entwurf;
+  return REGELN+`\n\nSchreibe das Handbuchkapitel "${k.nr} ${k.titel}" (Teil ${k.teil}: ${k.teilName}) für ein Private-Banking-Handbuch auf hohem fachlichem Niveau, praxisnah. Genau diese zehn Abschnitte als Überschriften: 1. Grundlagen und Definition, 2. Fachliche Vertiefung, 3. Rechtliche Grundlagen, 4. Steuerliche Behandlung, 5. Praxisfälle und Berechnungen (mit erfundenen Personen und nachvollziehbarer Rechnung), 6. Chancen und Risiken, 7. Beratungsfragen und Lösungsansätze, 8. Typische Kundenfragen mit Musterantworten, 9. Wissensüberprüfung (5 Fragen mit Lösungen), 10. Quellen und Prüfdatum (nur Gesetze und Behörden, die du sicher kennst; Prüfdatum: offen).${k.teil==='IX'?' Für diesen Teil: nur allgemein öffentlich Bekanntes, jede Aussage als [öffentlich bestätigt], [Annahme] oder [zu prüfen] kennzeichnen.':''}${text?'\n\nBisherige Fassung zum Überarbeiten und Prüfen:\n'+text.slice(0,3500):''}`}
+async function openKap(id){const k=KAP.find(x=>x.id===id),m=kapDocs[id];
   $('#h-list').hidden=true;const el=$('#h-kap');el.hidden=false;scrollTo(0,0);
   el.innerHTML=`<button class="btn ghost" id="k-back">← Alle Kapitel</button>
-  <p class="mute small" style="margin-top:16px">Teil ${k.teil} · ${esc(k.teilName)}</p><h2>${k.nr} ${esc(k.titel)}</h2>
-  ${d.inhalt?`<dl class="kv"><dt>Version</dt><dd>${d.version||0}</dd><dt>Letzte Prüfung</dt><dd>${esc(deDate(d.pruefdatum))||'noch nicht geprüft'}</dd></dl>`:''}
-  <div class="row" style="margin:16px 0"><button class="btn" id="k-claude">${d.inhalt?'In Claude überarbeiten':'In Claude erarbeiten'}</button><button class="btn ghost" id="k-copy">Auftrag kopieren</button><button class="btn ghost" id="k-lern">Dazu üben</button></div>
-  <p class="small mute" id="k-msg">Öffnet Claude (App oder claude.ai) mit dem fertigen Auftrag für dieses Kapitel: zehn Abschnitte, Rechtsstand-Hinweise und Prüfmarkierungen. Das Kapitel entsteht dort.</p>
-  <div class="doc">${d.inhalt?md(d.inhalt):'<div class="empty">Dieses Kapitel ist im Handbuch noch nicht geschrieben.</div>'}</div>
-  ${(d.historie||[]).length?`<h3 style="margin-top:32px">Änderungshistorie</h3><table><tbody>${d.historie.map(h=>`<tr><td class="n">v${esc(h.version)}</td><td>${esc(deDate(h.datum))}</td><td>${esc(h.notiz)}</td></tr>`).join('')}</tbody></table>`:''}`;
+  <p class="mute small" style="margin-top:16px">Teil ${k.teil} · ${esc(k.teilName)}</p><h2>${k.nr} ${esc(k.titel)}</h2><div id="k-body">${m?'<p class="mute">Kapitel wird geladen …</p>':''}</div>`;
   $('#k-back').onclick=()=>{el.hidden=true;$('#h-list').hidden=false;renderTeile()};
-  $('#k-lern').onclick=()=>{$('#l-thema').value=id;location.hash='lernen'};
-  $('#k-claude').onclick=()=>claudeOeffnen(kapPrompt(k));
-  $('#k-copy').onclick=()=>kopieren(kapPrompt(k),$('#k-msg'));
+  const d=m?await kapLaden(id):null;if($('#h-kap').hidden||!$('#k-body'))return;
+  const text=d&&(d.inhalt||d.entwurf),frei=d&&d.inhalt,nq=d&&d.fragen?Object.values(d.fragen).reduce((a,x)=>a+(x||[]).length,0):0;
+  $('#k-body').innerHTML=`${d?`<dl class="kv"><dt>Status</dt><dd>${frei?'freigegeben, Version '+esc(d.version||1):'KI-Entwurf, noch nicht geprüft'}</dd><dt>Stand</dt><dd>${esc(deDate(frei?d.pruefdatum:d.entwurfDatum))||'–'}</dd>${nq?`<dt>Übungsfragen</dt><dd>${nq} in 4 Stufen</dd>`:''}</dl>`:''}
+  <div class="row" style="margin:16px 0">${nq?'<button class="btn" id="k-lern">Jetzt üben</button>':''}<button class="btn${nq?' ghost':''}" id="k-claude">${text?'In Claude vertiefen':'In Claude erarbeiten'}</button><button class="btn ghost" id="k-copy">Auftrag kopieren</button></div>
+  <p class="small mute" id="k-msg">${text?'':'Dieses Kapitel wird von der geplanten Aufgabe noch geschrieben. Bis dahin kannst du es in Claude erarbeiten lassen.'}</p>
+  ${text&&!frei?'<div class="note">KI-Entwurf, noch nicht freigegeben. Stellen mit [prüfen] vor der Verwendung gegen Primärquellen prüfen. Die Freigabe erfolgt im Artifact.</div>':''}
+  <div class="doc">${text?md(text):(m?'<div class="empty">Das Kapitel konnte nicht geladen werden. Bitte mit Internetverbindung erneut öffnen.</div>':'<div class="empty">Dieses Kapitel ist im Handbuch noch nicht geschrieben.</div>')}</div>
+  ${d&&(d.historie||[]).length?`<h3 style="margin-top:32px">Änderungshistorie</h3><table><tbody>${d.historie.map(h=>`<tr><td class="n">v${esc(h.version)}</td><td>${esc(deDate(h.datum))}</td><td>${esc(h.notiz)}</td></tr>`).join('')}</tbody></table>`:''}`;
+  if($('#k-lern'))$('#k-lern').onclick=()=>{$('#l-thema').value=id;location.hash='lernen';$('#l-start').click()};
+  $('#k-claude').onclick=()=>claudeOeffnen(kapPrompt(k,d));
+  $('#k-copy').onclick=()=>kopieren(kapPrompt(k,d),$('#k-msg'));
 }
 /* Lernakademie */
 $('#l-thema').innerHTML='<option value="auto">Thema des Tages (automatisch)</option>'+TEILE.map(([t,tn])=>`<optgroup label="Teil ${t} · ${esc(tn)}">${KAP.filter(k=>k.teil===t).map(k=>`<option value="${k.id}">${k.nr} ${esc(k.titel)}</option>`).join('')}</optgroup>`).join('');
 function minutenHeute(){return Math.round(((prog.tage||{})[heute()]||0)/60)}
 function renderLernStand(){const th=prog.themen||{},ids=Object.keys(th);const m=minutenHeute();
-  $('#l-zeit').textContent=`Heute ${m} von 20 Minuten genutzt.`;
+  $('#l-zeit').textContent=`Heute ${m} von 20 Minuten genutzt.`+(anzQuiz()?` ${anzQuiz()} Themen mit Übungsfragen direkt in der App.`:'');
   const avg=ids.length?Math.round(ids.reduce((s,i)=>s+th[i].score,0)/ids.length):0;
   const schwach=ids.filter(i=>th[i].score<60).map(i=>KAP.find(k=>k.id===i)).filter(Boolean).slice(0,3);
   const pct=Math.min(100,Math.round(m/20*100)),C=2*Math.PI*26;
   $('#d-lern').innerHTML=`<div class="ring"><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="none" stroke="var(--bg)" stroke-width="7"/><circle cx="32" cy="32" r="26" fill="none" stroke="var(--red)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct/100)}" transform="rotate(-90 32 32)"/><text x="32" y="37" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor">${m}′</text></svg><div><b>${m} von 20 Minuten heute</b><br><span class="mute">${ids.length} von ${KAP.length} Themen geübt · Ø ${avg} % richtig</span></div></div><div class="bar" style="margin-top:12px"><i style="width:${Math.round(ids.length/KAP.length*100)}%"></i></div><p class="mute" style="margin-top:8px">Fortschritt im Handbuch${schwach.length?' · Wiederholen: '+schwach.map(k=>esc(k.titel)).join(', '):''}</p>`}
 function autoThema(){const th=prog.themen||{},t=Date.now();
-  const frei=KAP.filter(k=>kapDocs[k.id]&&kapDocs[k.id].inhalt);const pool=frei.length?frei:KAP;
+  const mitQ=KAP.filter(k=>kapDocs[k.id]&&kapDocs[k.id].fragen);const pool=mitQ.length?mitQ:KAP;
   const fällig=pool.filter(k=>th[k.id]&&th[k.id].next<=heute()).sort((a,b)=>th[a.id].score-th[b.id].score);
   return fällig[0]||pool.find(k=>!th[k.id])||pool[Math.floor(t/864e5)%pool.length]}
 let startT=0;
-function lernPrompt(k,stufe){const d=kapDocs[k.id];
-  return REGELN+`\n\nTrainiere mich zum Thema "${k.nr} ${k.titel}" auf Kompetenzstufe ${stufe} von 4 (1 Grundlagen, 2 Anwenden und Rechnen, 3 komplexe Vermögenssituationen analysieren, 4 anspruchsvolle Beratungssituationen). Stelle 6 Multiple-Choice-Fragen mit je 4 Optionen (A bis D), darunter mindestens eine Rechenaufgabe und ein kurzer Beratungsfall mit erfundenen Personen. Nur Inhalte, die du sicher weißt. Stelle immer nur EINE Frage und warte auf meine Antwort; sage dann, ob sie richtig war, erkläre kurz und stelle die nächste Frage. Nenne am Ende mein Ergebnis als "X von 6 richtig" und die zwei wichtigsten Punkte zum Wiederholen.${d&&d.inhalt?' Stütze dich ausschließlich auf dieses freigegebene Handbuchkapitel:\n'+d.inhalt.slice(0,3500):''}`}
-$('#l-start').onclick=()=>{
+function lernPrompt(k,stufe,d){const text=d&&(d.inhalt||d.entwurf);
+  return REGELN+`\n\nTrainiere mich zum Thema "${k.nr} ${k.titel}" auf Kompetenzstufe ${stufe} von 4 (1 Grundlagen, 2 Anwenden und Rechnen, 3 komplexe Vermögenssituationen analysieren, 4 anspruchsvolle Beratungssituationen). Stelle 6 Multiple-Choice-Fragen mit je 4 Optionen (A bis D), darunter mindestens eine Rechenaufgabe und ein kurzer Beratungsfall mit erfundenen Personen. Nur Inhalte, die du sicher weißt. Stelle immer nur EINE Frage und warte auf meine Antwort; sage dann, ob sie richtig war, erkläre kurz und stelle die nächste Frage. Nenne am Ende mein Ergebnis als "X von 6 richtig" und die zwei wichtigsten Punkte zum Wiederholen.${text?' Stütze dich auf dieses Handbuchkapitel:\n'+text.slice(0,3500):''}`}
+const mischen=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function fragenPool(d,stufe){const F=(d&&d.fragen)||{};const ok=q=>q&&q.frage&&Array.isArray(q.optionen)&&q.optionen.length>=2&&Number.isInteger(q.richtig)&&q.richtig>=0&&q.richtig<q.optionen.length;
+  for(const s of [stufe,...[1,2,3,4].filter(x=>x!=stufe).sort((a,b)=>Math.abs(a-stufe)-Math.abs(b-stufe))]){const p=(F[s]||F[String(s)]||[]).filter(ok);if(p.length>=4)return{stufe:s,pool:p}}return null}
+$('#l-start').onclick=async()=>{
   if(minutenHeute()>=20){$('#l-out').innerHTML='<div class="empty">Die 20 Minuten für heute sind erreicht. Morgen geht es weiter.</div>';return}
-  const v=$('#l-thema').value,k=v==='auto'?autoThema():KAP.find(x=>x.id===v),stufe=$('#l-stufe').value;
-  startT=Date.now();claudeOeffnen(lernPrompt(k,stufe));
+  const v=$('#l-thema').value,k=v==='auto'?autoThema():KAP.find(x=>x.id===v),stufe=+$('#l-stufe').value;
+  $('#l-out').innerHTML=`<p class="mute">Training zu „${esc(k.titel)}“ wird vorbereitet …</p>`;
+  const d=await kapLaden(k.id),fp=fragenPool(d,stufe);
+  if(fp){const F=mischen(fp.pool).slice(0,6).map(q=>{const o=mischen(q.optionen.map((t,i)=>({t,r:i===q.richtig})));return{frage:q.frage,optionen:o.map(x=>x.t),richtig:o.findIndex(x=>x.r),erklaerung:q.erklaerung}});
+    quiz(k,F,fp.stufe,stufe,d);return}
+  startT=Date.now();claudeOeffnen(lernPrompt(k,stufe,d));
   $('#l-out').innerHTML=`<div class="q"><h3 style="margin-top:0">${esc(k.nr)} ${esc(k.titel)} · Stufe ${esc(stufe)}</h3>
-   <p>Das Training läuft in Claude (App oder claude.ai): sechs Fragen, eine nach der anderen. Trage danach hier ein, wie viele du richtig hattest. Daraus berechnet die Akademie, wann das Thema wiederholt wird.</p>
+   <p>Für dieses Thema gibt es in der App noch keine Übungsfragen. Das Training läuft deshalb in Claude: sechs Fragen, eine nach der anderen. Trage danach hier ein, wie viele du richtig hattest.</p>
    <div class="row" id="l-ok">${[0,1,2,3,4,5,6].map(i=>`<button class="btn ghost" data-ok="${i}" style="min-width:52px">${i}</button>`).join('')}</div>
    <p class="small mute" style="margin-bottom:0">von 6 richtig · <a href="#" id="l-again">Claude erneut öffnen</a></p></div><div id="l-res"></div>`;
-  $('#l-again').onclick=e=>{e.preventDefault();claudeOeffnen(lernPrompt(k,stufe))};
+  $('#l-again').onclick=e=>{e.preventDefault();claudeOeffnen(lernPrompt(k,stufe,d))};
   $('#l-ok').addEventListener('click',e=>{const b=e.target.closest('[data-ok]');if(!b||$('#l-ok').dataset.d)return;$('#l-ok').dataset.d=1;b.classList.remove('ghost');fertig(k,+b.dataset.ok,6)})};
+function quiz(k,F,st,gewuenscht,d){startT=Date.now();let ok=0,done=0;const L='ABCDEF';
+  $('#l-out').innerHTML=`<h3>${esc(k.nr)} ${esc(k.titel)} · Stufe ${st}</h3>${st!=gewuenscht?`<p class="small mute">Für Stufe ${gewuenscht} gibt es noch keine Fragen; geübt wird Stufe ${st}.</p>`:''}`+
+   F.map((f,i)=>`<div class="q" data-i="${i}"><p><b>${i+1}.</b> ${esc(f.frage)}</p>${f.optionen.map((o,j)=>`<button class="opt" data-j="${j}"><b>${L[j]}</b> · ${esc(o)}</button>`).join('')}<p class="small mute" hidden></p></div>`).join('')+
+   `<div id="l-res"></div><p class="small mute">Übungsfragen zum Handbuchkapitel${d&&!d.inhalt?' (KI-Entwurf, noch nicht freigegeben)':''}. Zweifel? Im Handbuch nachlesen oder <a href="#" id="l-claude">in Claude vertiefen</a>.</p>`;
+  $('#l-claude').onclick=e=>{e.preventDefault();claudeOeffnen(lernPrompt(k,gewuenscht,d))};
+  $('#l-out').querySelectorAll('.q').forEach(q=>q.addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||q.dataset.d)return;q.dataset.d=1;
+    const f=F[+q.dataset.i],j=+b.dataset.j;q.querySelectorAll('.opt')[f.richtig].classList.add('ok');if(j!==f.richtig)b.classList.add('bad');else ok++;
+    const p=q.querySelector('p.small');p.hidden=false;p.textContent=(j===f.richtig?'Richtig. ':'Leider falsch. ')+(f.erklaerung||'');
+    if(++done===F.length){fertig(k,ok,F.length);$('#l-res').scrollIntoView({behavior:'smooth',block:'center'})}}))}
 function fertig(k,ok,n){const score=Math.round(ok/n*100),sek=Math.round((Date.now()-startT)/1000);
   const th=Object.assign({},prog.themen),alt=th[k.id];const s=alt?Math.round(alt.score*.4+score*.6):score;
   const tage=s>=85?14:s>=70?7:s>=50?3:1;const nd=new Date(Date.now()+tage*864e5);
@@ -737,10 +761,10 @@ function toast(t){const d=document.createElement('div');d.className='toast';d.se
 let ladeZeit=0,laedt=false,ersterLauf=true;
 async function laden(manuell){if(laedt)return;laedt=true;offline=false;$('#rf').classList.add('dreht');
   const to=setTimeout(()=>{if(ersterLauf)$('#d-meta').textContent='Laden dauert ungewöhnlich lange …'},10000);
-  try{const [b,k,kp]=await Promise.all([holen('data/briefings.json'),holen('data/kurse.json').catch(()=>({})),holen('data/kapitel.json').catch(()=>null)]);
+  try{const [b,k,kp]=await Promise.all([holen('data/briefings.json'),holen('data/kurse.json').catch(()=>({})),holen('data/kapitel/index.json').catch(()=>null)]);
     const nb=sortB(Array.isArray(b)?b:[]);const nk={};Object.keys(k||{}).forEach(id=>{const x=k[id];nk[id]=x;if(x&&x.name)nk[x.name]=x});
     kurse=nk;ladeZeit=Date.now();
-    if(kp&&typeof kp==='object'){kapDocs={};Object.keys(kp).forEach(id=>{const x=kp[id];if(x)kapDocs[x.id||id]=x});renderTeile()}
+    if(kp&&typeof kp==='object'){const alt=kapDocs;kapDocs={};Object.keys(kp).forEach(id=>{const x=kp[id];if(x){kapDocs[id]=x;if(alt[id]&&alt[id].stand!==x.stand)delete kapFull[id]}});renderTeile();renderLernStand()}
     const neu=!ersterLauf&&nb.length&&JSON.stringify(nb[0])!==JSON.stringify(briefings[0]);
     if(neu)toast('Neues Briefing geladen');else if(manuell)toast(offline?'Offline: letzter gespeicherter Stand':'Alles aktuell');
     const o=$('#offline');o.hidden=!offline;o.textContent=offline?'Offline: angezeigt wird der zuletzt geladene Stand.':'';
