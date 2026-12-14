@@ -4,7 +4,6 @@ on:
     - cron: '25 22 * * 1-5'   # nach US-Börsenschluss
     - cron: '35 5 * * 2-6'    # nach Asien-Schluss, vor dem Morgenbriefing
     - cron: '5 16 * * 1-5'    # nach Xetra-Schluss (europäische Werte)
-    - cron: '*/15 6-21 * * 1-5'  # alle 15 Minuten während der Handelszeit (aktuelle Kurse)
   workflow_dispatch:
   push:
     branches: [main]
@@ -19,7 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
-      MODUS: ${{ github.event.schedule == '*/15 6-21 * * 1-5' && 'schnell' || 'voll' }}
+      MODUS: voll  # die Kurse während der Handelszeit holt der Ablauf "Kurse live"
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6

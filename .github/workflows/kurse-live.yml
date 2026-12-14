@@ -1,0 +1,63 @@
+name: Kurse live
+# Holt während der Handelszeit (Mo–Fr 7:00–22:45 Uhr Berlin) alle 15 Minuten aktuelle Kurse.
+# Ein Lauf arbeitet bis zu 5,5 Stunden in einer Schleife und startet sich danach selbst neu,
+# damit die Aktualisierung nicht von verspäteten GitHub-Zeitplänen abhängt.
+on:
+  schedule:
+    - cron: '50 5 * * 1-5'
+    - cron: '40 11 * * 1-5'
+    - cron: '30 17 * * 1-5'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/kurse-live.yml']
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: kurse-live
+  cancel-in-progress: false
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Kurse alle 15 Minuten
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          ENDE=$(( $(date +%s) + 330*60 ))
+          im_fenster() {
+            [ "$(TZ=Europe/Berlin date +%u)" -le 5 ] || return 1
+            hm=$((10#$(TZ=Europe/Berlin date +%H%M)))
+            [ $hm -ge 645 ] && [ $hm -le 2250 ]
+          }
+          nach_feierabend() { [ "$(TZ=Europe/Berlin date +%u)" -gt 5 ] || [ $((10#$(TZ=Europe/Berlin date +%H%M))) -gt 2250 ]; }
+          while true; do
+            if nach_feierabend; then echo "Handelstag vorbei"; exit 0; fi
+            if im_fenster; then
+              git pull -q --rebase -X theirs origin main || git rebase --abort || true
+              if python3 tools/marktdaten.py schnell; then
+                git add data/markt.json data/historie
+                if ! git diff --cached --quiet; then
+                  git commit -q -m "Daten: Kurse $(TZ=Europe/Berlin date +'%Y-%m-%d %H:%M')"
+                  for i in 1 2 3 4; do
+                    git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && break
+                    sleep $((i*10))
+                  done
+                fi
+              fi
+            fi
+            if [ $(date +%s) -gt $ENDE ]; then
+              echo "Zeitgrenze erreicht, starte Folgelauf"
+              gh workflow run kurse-live.yml --ref main -R "$GITHUB_REPOSITORY" || echo "::warning::Folgelauf konnte nicht gestartet werden"
+              exit 0
+            fi
+            sleep $(( 900 - $(date +%s) % 900 + 30 ))
+          done
