@@ -1207,7 +1207,7 @@ function renderUhr(){const d=new Date(),be=ortZeit('Europe/Berlin',d);let html='
     html+='<div class="uhr-r'+(auf!==null?' offen':'')+'"><div class="n"><b>'+esc(p.o)+'</b><small>'+esc(p.n)+' · '+String(Math.floor(lz.m/60)).padStart(2,'0')+':'+String(lz.m%60).padStart(2,'0')+' Uhr</small></div><div class="zl">'+seg+'<i class="jetzt" style="left:'+(be.m/14.4)+'%"></i></div>'
       +'<div class="st '+(auf!==null?'auf':'zu')+'"><i></i>'+(auf!==null?'geöffnet':'geschlossen')+'<small>'+(auf!==null?'schließt in '+hm(auf):'öffnet in '+hm(naechst))+'</small></div></div>'}
   html+='<div class="uhr-r ax"><span></span><div><span>0</span><span>6</span><span>12</span><span>18</span><span>24 Uhr</span></div><span></span></div>';
-  $('#uhr-l').innerHTML=html;$('#uhr-z').textContent=d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});$('#uhr-n').textContent=offen?offen+' von '+PLAETZE.length+' Börsen geöffnet':'Alle Börsen geschlossen'}
+  $('#uhr-l').innerHTML=html;$('#uhr-z').textContent=d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Berlin'})+' Uhr';$('#uhr-n').textContent=offen?offen+' von '+PLAETZE.length+' Börsen geöffnet':'Alle Börsen geschlossen'}
 renderUhr();setInterval(()=>{if(!document.hidden)renderUhr()},30000);
 
 /* 3D-Neigung für Kacheln */
