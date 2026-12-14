@@ -284,7 +284,9 @@ details.auf .lead,details.auf .deka,details.auf .impuls{margin:8px 0;font-size:1
 .dkk{list-style:none;padding:0;margin:4px 0 6px;font-size:14px}.dkk li{padding:6px 0;border-top:1px solid var(--line);line-height:1.35}.dkk small{display:block;color:var(--mute);font-size:12px}
 .tk td{padding:5px 8px 5px 0;font-size:14px;vertical-align:top}.tk td:last-child>span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.tk td.n{white-space:nowrap;color:var(--mute)}
 .grid aside .card{padding:16px 18px}
-@media(min-width:1280px){#n-out{columns:2;column-gap:16px}#n-out h3,#n-out .empty{column-span:all}#n-out .item{break-inside:avoid;display:block;margin:0 0 16px}
+.ngr{margin:0 0 28px}.ngr>h3.nh{font-size:17px;margin:0 0 12px;display:flex;align-items:baseline;gap:10px;padding-bottom:8px;border-bottom:1px solid var(--line)}.ngr>h3.nh small{font-weight:500;color:var(--mute);font-size:13px}
+.nitems{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:14px;align-items:start}.nitems .item{margin:0}
+@media(min-width:1280px){
  #h-teile{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}#h-teile .teil{margin:0}}
 @media(min-width:1900px){#h-teile{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .teil summary .tb{margin-left:auto;margin-right:10px;width:70px;height:6px;border-radius:3px;background:var(--line);overflow:hidden;flex:none}.teil summary .tb i{display:block;height:100%;background:linear-gradient(90deg,var(--red),#ff9a7a);border-radius:3px}
@@ -837,7 +839,7 @@ function renderNews(){
   const ks=$('#n-kat'),cur=ks.value;ks.innerHTML='<option value="">Alle Kategorien</option>'+kats.map(k=>`<option>${esc(k)}</option>`).join('');ks.value=cur;
   const q=$('#n-such').value.trim().toLowerCase(),k=ks.value,pick=sel.value;
   const list=(pick===''?briefings:[briefings[+pick]]).map(b=>{const its=sortIt(b.items).filter(i=>(!k||i.kategorie===k)&&(!q||JSON.stringify(i).toLowerCase().includes(q)));
-    return its.length?`<h3 style="margin-top:24px">${esc(TYP[b.typ]||'Briefing')} · ${esc(deDate(b.datum))}</h3>${its.map(itemHTML).join('')}`:''}).join('');
+    return its.length?`<section class="ngr"><h3 class="nh">${esc(TYP[b.typ]||'Briefing')} · ${esc(deDate(b.datum))}<small>${its.length} ${its.length===1?'Meldung':'Meldungen'}</small></h3><div class="nitems">${its.map(itemKurz).join('')}</div></section>`:''}).join('');
   $('#n-out').innerHTML=list||'<div class="empty">Keine Treffer.</div>';
 }
 ['#n-sel','#n-kat'].forEach(s=>$(s).addEventListener('change',renderNews));$('#n-such').addEventListener('input',renderNews);
