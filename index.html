@@ -5,7 +5,7 @@
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('orbit-thema')||'dark'}catch(e){document.documentElement.dataset.theme='dark'}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Orbit</title>
-<meta name="description" content="Persönliches Private-Banking-Dashboard: Tagesbriefing, Marktkacheln mit Kurschart, Tops und Flops, Deka-Einschätzungen, Beratungsfolien, Nachrichten-Archiv, Wissenshandbuch, Lernakademie und Fachassistent.">
+<meta name="description" content="Persönliches Private-Banking-Dashboard: Tagesbriefing, Marktkacheln mit Kurschart, Kundenberatung mit Produktpalette und Portfolio-Empfehlung, Tops und Flops, Deka-Einschätzungen, Beratungsfolien, Nachrichten-Archiv, Wissenshandbuch, Lernakademie und Fachassistent.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Orbit">
@@ -168,7 +168,7 @@ dialog::backdrop{background:rgba(10,12,16,.45)}
  main{padding:14px 0 calc(84px + env(safe-area-inset-bottom,0px))}
  footer{padding-bottom:calc(90px + env(safe-area-inset-bottom,0px))!important}
  .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:20;background:color-mix(in srgb,var(--card) 94%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px max(6px,env(safe-area-inset-left,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-right,0px))}
- .tabbar a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;text-decoration:none;color:var(--mute);font-size:11.5px;font-weight:600;min-height:48px;justify-content:center;border-radius:10px}
+ .tabbar a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;text-decoration:none; color:var(--mute);font-size:10.5px;font-weight:600;min-height:48px;justify-content:center;border-radius:10px;letter-spacing:-.01em}
  .tabbar a svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
  .tabbar a.on{color:var(--red);background:var(--soft)}
  #d-fazit,#d-kunde{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
@@ -418,6 +418,102 @@ input[type=range]{width:100%;accent-color:var(--red);height:28px;border:0;backgr
 .chat{display:flex;flex-direction:column;gap:12px;margin:16px 0}
 .msgc{max-width:780px;padding:12px 16px;border-radius:12px;white-space:pre-wrap}
 .msgc.u{align-self:flex-end;background:var(--ink);color:var(--bg)}.msgc.a{background:var(--card);border:1px solid var(--line)}
+/* Beratung: Kundenprofil, Soll-Portfolio, Empfehlung, Produktpalette */
+#v-beratung [hidden]{display:none!important}
+#b-out{scroll-margin-top:70px}
+.b-zur{width:100%}@media(min-width:1100px){.b-zur{display:none}}
+.b-top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+.b-top h2{margin:0}
+.b-lay{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:start}
+@media(min-width:1100px){.b-lay{grid-template-columns:minmax(360px,430px) minmax(0,1fr)}.b-form{position:sticky;top:76px;max-height:calc(100vh - 90px);overflow:auto;scrollbar-width:thin;padding-right:4px}}
+.b-form{display:grid;gap:12px}
+.b-form .card{padding:16px 18px}
+.b-form h3{font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:0 0 10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.b-f{display:grid;gap:4px;margin-bottom:10px}.b-f:last-child{margin-bottom:0}
+.b-f>span{font-size:13px;font-weight:600;color:var(--mute)}
+.b-f input,.b-f select{min-height:42px;padding:6px 10px;width:100%}
+.b-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.b-seg{display:flex;gap:4px;flex-wrap:wrap}
+.b-seg button{flex:1 1 auto;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 8px;min-height:40px;cursor:pointer;font-size:13.5px;font-weight:600;color:var(--mute);line-height:1.2}
+.b-seg button small{display:block;font-weight:500;font-size:11.5px;opacity:.8}
+.b-seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.b-rk button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.b-chips{display:flex;gap:6px;flex-wrap:wrap}
+.b-chips button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 12px;min-height:36px;cursor:pointer;font-size:13.5px;font-weight:600;color:var(--mute)}
+.b-chips button[aria-pressed=true]{background:var(--dekasoft);color:var(--deka);border-color:var(--deka)}
+.b-chk{display:flex;gap:8px;align-items:flex-start;font-size:14px;cursor:pointer;margin-top:6px}.b-chk input{width:18px;height:18px;margin-top:2px;flex:none;accent-color:var(--red)}
+.b-mini{display:flex;height:10px;border-radius:999px;overflow:hidden;background:var(--bg);margin:8px 0 4px}
+.b-mini i{display:block;height:100%}
+.b-leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--mute)}.b-leg span{display:inline-flex;align-items:center;gap:5px}.b-leg i{width:9px;height:9px;border-radius:3px;display:inline-block}
+.b-gew{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}.b-gew label{display:grid;gap:2px;font-size:11.5px;color:var(--mute);font-weight:600}.b-gew input{min-height:38px;padding:4px 6px;text-align:right;width:100%}
+.b-hint{font-size:13px;margin:8px 0 0;padding:8px 10px;border-radius:10px;background:var(--soft);color:var(--deep)}
+.b-ok{background:color-mix(in srgb,var(--up) 12%,transparent);color:var(--up)}
+.b-res{display:grid;gap:16px}
+.b-kopf{background:var(--nacht);color:#fff;border-radius:22px;padding:22px 24px;position:relative;overflow:hidden}
+.b-kopf h3{font-size:clamp(20px,2.4vw,26px);margin:2px 0 8px;color:#fff}
+.b-kopf .kick{font-size:12.5px;text-transform:uppercase;letter-spacing:.1em;opacity:.75;font-weight:700}
+.b-kopf p{margin:0 0 6px;opacity:.92;max-width:90ch}
+.b-pills{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+.b-pills span{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:3px 12px;font-size:13px;font-weight:600}
+.b-warn{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.b-warn li{font-size:14px;padding:8px 12px;border-radius:10px;background:var(--soft);color:var(--deep);border-left:3px solid var(--red)}
+.b-warn li.i{background:var(--dekasoft);color:var(--deka);border-left-color:var(--deka)}
+.b-kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px}
+.b-kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.b-kpi span{display:block;font-size:12.5px;color:var(--mute);font-weight:600}.b-kpi b{font-size:22px;letter-spacing:-.02em}.b-kpi small{display:block;font-size:12px;color:var(--mute)}
+.b-alloc{display:grid;gap:10px}
+.b-ar{display:grid;grid-template-columns:120px minmax(0,1fr) 92px;gap:10px;align-items:center;font-size:14px}
+.b-ar .b-mini{margin:0;height:16px;border-radius:6px}
+.b-ar b{text-align:right;font-variant-numeric:tabular-nums}
+.b-pos{display:grid;gap:12px}
+@media(min-width:1500px){.b-pos{grid-template-columns:1fr 1fr}}
+.b-p{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;border-top:4px solid var(--kf,var(--line));display:flex;flex-direction:column;gap:8px}
+.b-ph{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.b-ph h4{margin:0;font-size:17px;line-height:1.25}
+.b-ph .b-betr{text-align:right;white-space:nowrap}.b-betr b{display:block;font-size:20px;letter-spacing:-.02em}.b-betr small{color:var(--mute);font-size:12.5px}
+.b-kl{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--kf,var(--mute))}
+.b-tags{display:flex;gap:5px;flex-wrap:wrap}.b-tags span{font-size:12px;font-weight:600;padding:1px 9px;border-radius:999px;background:var(--bg);color:var(--mute)}
+.b-tags .esg{background:color-mix(in srgb,var(--up) 14%,transparent);color:var(--up)}
+.b-rkm{display:inline-flex;gap:2px;vertical-align:middle;margin-left:4px}.b-rkm i{width:8px;height:8px;border-radius:2px;background:var(--line)}.b-rkm i.on{background:var(--red)}
+.b-gr{margin:0;padding:0;list-style:none;display:grid;gap:5px}
+.b-gr li{font-size:14px;line-height:1.45;padding-left:22px;position:relative}
+.b-gr li::before{content:'✓';position:absolute;left:2px;top:0;color:var(--up);font-weight:800}
+.b-gr li.r::before{content:'!';color:var(--red)}
+.b-gr li.s::before{content:'§';color:var(--deka);font-weight:700}
+.b-p details summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--red);min-height:34px;display:flex;align-items:center}
+.b-p select{min-height:38px;padding:4px 8px;font-size:14px;width:100%}
+.b-alt{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+.b-var{display:grid;gap:12px}
+@media(min-width:900px){.b-var{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}}
+.b-sec{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin:6px 0 -4px}
+.b-sec h3{margin:0;font-size:20px}
+.b-szt{width:100%;font-size:14px}.b-szt td,.b-szt th{padding:7px 6px}.b-szt td:not(:first-child),.b-szt th:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
+.b-akt{display:flex;gap:8px;flex-wrap:wrap}
+.b-leit{display:grid;gap:10px}
+@media(min-width:900px){.b-leit{grid-template-columns:1fr 1fr}}
+.b-leit ol{margin:0;padding-left:20px;font-size:14px;display:grid;gap:4px}
+.b-ew{font-size:14px;border-top:1px solid var(--line);padding:8px 0}.b-ew b{display:block}
+.b-fuss{font-size:12.5px;color:var(--mute);margin:0}
+.b-pal-f{display:grid;gap:10px;margin-bottom:14px}
+.b-pal-f .row input{flex:1;min-height:44px;padding:8px 12px}
+.b-pal{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.b-pk{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;cursor:pointer;text-align:left;display:flex;flex-direction:column;gap:6px;border-left:4px solid var(--kf,var(--line));font:inherit;color:inherit}
+.b-pk:hover{border-color:var(--ink);border-left-color:var(--kf)}
+.b-pk h4{margin:0;font-size:16px;line-height:1.3}
+.b-pk p{margin:0;font-size:13.5px;color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.b-pk .b-zz{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:auto;gap:8px}
+.b-pk.nein{opacity:.55}
+.b-eig{font-size:12.5px;font-weight:700}.b-eig.ja{color:var(--up)}.b-eig.nein{color:var(--down)}
+.b-fb{display:grid;gap:14px}.b-fb fieldset{border:0;padding:0;margin:0}.b-fb legend{font-weight:700;margin-bottom:6px;font-size:15px}
+.b-fb label{display:flex;gap:8px;align-items:flex-start;font-size:14.5px;padding:6px 8px;border-radius:8px;cursor:pointer}.b-fb label:hover{background:var(--bg)}.b-fb input{margin-top:4px;accent-color:var(--red)}
+@media(max-width:700px){.b-ar{grid-template-columns:84px minmax(0,1fr) 76px;font-size:13px}.b-gew{grid-template-columns:repeat(3,1fr)}.b-kopf{padding:18px}}
+@media print{
+ header,#tabbar,footer,#kosmos,.b-form,.b-top .seg,.b-akt,.b-noprint,.view:not(#v-beratung),#b-palette{display:none!important}
+ body{background:#fff!important;color:#000}
+ .b-lay{display:block}.b-kopf{background:#fff!important;color:#000;border:1px solid #999}.b-kopf h3{color:#000}.b-pills span{border-color:#999}
+ .b-p,.b-kpi,.card{break-inside:avoid;box-shadow:none!important}
+ details:not([open])>*:not(summary){display:block}
+}
 </style>
 </head>
 <body>
@@ -425,7 +521,7 @@ input[type=range]{width:100%;accent-color:var(--red);height:28px;border:0;backgr
 <header><div class="wrap hd">
   <div class="logo"><img src="icon.svg" alt=""><span>Orbit</span></div>
   <nav id="nav">
-    <a href="#dashboard">Heute</a><a href="#folien">Beratungsfolien</a><a href="#nachrichten">Nachrichten</a><a href="#handbuch">Handbuch</a><a href="#lernen">Lernen</a><a href="#assistent">Assistent</a>
+    <a href="#dashboard">Heute</a><a href="#beratung">Beratung</a><a href="#folien">Folien</a><a href="#nachrichten">Nachrichten</a><a href="#handbuch">Handbuch</a><a href="#lernen">Lernen</a><a href="#assistent">Assistent</a>
   </nav>
   <button class="th" id="th" aria-label="Hell oder dunkel" title="Hell / Dunkel"><svg class="mond" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="sonne" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
   <button class="rf" id="rf" aria-label="Daten aktualisieren" title="Aktualisieren"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 4v5h-5"/></svg></button>
@@ -504,6 +600,68 @@ input[type=range]{width:100%;accent-color:var(--red);height:28px;border:0;backgr
   </div>
 </section>
 
+<section class="view" id="v-beratung">
+  <div class="b-top">
+    <div><h2>Beratung</h2><p class="mute small" style="margin:4px 0 0;max-width:80ch">Kundenprofil erfassen, Soll-Portfolio wählen: Orbit stellt ein passendes Portfolio aus der freigegebenen Produktpalette zusammen und begründet jede Position.</p></div>
+    <div class="seg" id="b-tab" role="group" aria-label="Bereich"><button data-t="ber" aria-pressed="true">Kundenberatung</button><button data-t="pal" aria-pressed="false">Produktpalette</button></div>
+  </div>
+  <div id="b-beratung" class="b-lay">
+    <form class="b-form" id="b-form" autocomplete="off" onsubmit="return false">
+      <div class="card">
+        <h3>Kunde <span class="small mute" style="text-transform:none;letter-spacing:0;font-weight:500">nur Kürzel, keine Namen</span></h3>
+        <div class="b-2"><label class="b-f"><span>Kürzel</span><input id="b-kz" maxlength="24" placeholder="z. B. Kunde A"></label>
+        <label class="b-f"><span>Gespeicherte Profile</span><select id="b-gs"><option value="">–</option></select></label></div>
+        <div class="row" style="gap:6px"><button type="button" class="btn ghost" id="b-save" style="min-height:38px;padding:4px 14px">Speichern</button><button type="button" class="btn ghost" id="b-neu" style="min-height:38px;padding:4px 14px">Neu</button><button type="button" class="btn ghost" id="b-del" style="min-height:38px;padding:4px 14px">Löschen</button></div>
+        <p class="small mute" style="margin:6px 0 0">Profile bleiben nur auf diesem Gerät.</p>
+      </div>
+      <div class="card">
+        <h3>Anlage</h3>
+        <div class="b-2"><label class="b-f"><span>Einmalanlage (€)</span><input id="b-betrag" inputmode="numeric" placeholder="50.000"></label>
+        <label class="b-f"><span>Sparrate (€ im Monat)</span><input id="b-rate" inputmode="numeric" placeholder="0"></label></div>
+        <div class="b-f"><span>Anlagehorizont</span><div class="b-seg" id="b-hz"><button type="button" data-v="k">kurz<small>unter 3 Jahre</small></button><button type="button" data-v="m">mittel<small>3 bis 5 Jahre</small></button><button type="button" data-v="l">lang<small>über 5 Jahre</small></button></div></div>
+        <label class="b-f"><span>Anlageziel</span><select id="b-ziel"><option value="aufbau">Vermögensaufbau</option><option value="vorsorge">Altersvorsorge</option><option value="einkommen">Regelmäßige Erträge (Ausschüttung)</option><option value="erhalt">Kapitalerhalt und Inflationsschutz</option></select></label>
+      </div>
+      <div class="card">
+        <h3>Risiko <button type="button" class="btn ghost" id="b-fbb" style="min-height:32px;padding:2px 12px;font-size:13px;text-transform:none;letter-spacing:0">Fragebogen</button></h3>
+        <div class="b-f"><span>Risikobereitschaft (Risikoklasse)</span><div class="b-seg b-rk" id="b-rk"><button type="button" data-v="1">1<small>sicherheits&shy;orientiert</small></button><button type="button" data-v="2">2<small>konservativ</small></button><button type="button" data-v="3">3<small>ausgewogen</small></button><button type="button" data-v="4">4<small>wachstums&shy;orientiert</small></button><button type="button" data-v="5">5<small>chancen&shy;orientiert</small></button></div></div>
+        <div class="b-f"><span>Kenntnisse und Erfahrungen</span><div class="b-seg" id="b-kn"><button type="button" data-v="basis">Basis<small>Einlagen, erste Fonds</small></button><button type="button" data-v="erweitert">Erweitert<small>Fonds, Anleihen</small></button><button type="button" data-v="experte">Umfangreich<small>auch Themen, Aktien</small></button></div></div>
+        <label class="b-chk"><input type="checkbox" id="b-reserve"> Liquiditätsreserve von 3 bis 6 Monatsausgaben ist außerhalb dieser Anlage vorhanden</label>
+      </div>
+      <div class="card">
+        <h3>Soll-Portfolio <span id="b-sollhint" class="small" style="text-transform:none;letter-spacing:0;font-weight:600"></span></h3>
+        <div class="b-seg" id="b-soll"></div>
+        <div class="b-mini" id="b-sollbar"></div><div class="b-leg" id="b-sollleg"></div>
+        <details style="margin-top:8px"><summary class="small" style="cursor:pointer;font-weight:600;color:var(--red)">Gewichtung anpassen</summary>
+          <div class="b-gew" id="b-gew"></div><p class="small mute" style="margin:6px 0 0" id="b-gewsum"></p>
+          <button type="button" class="btn ghost" id="b-gewr" style="min-height:34px;padding:2px 12px;font-size:13px;margin-top:6px">Standard wiederherstellen</button></details>
+      </div>
+      <div class="card">
+        <h3>Präferenzen</h3>
+        <div class="b-f"><span>Nachhaltigkeitspräferenz (MiFID II)</span><div class="b-seg" id="b-esg"><button type="button" data-v="nein">Keine</button><button type="button" data-v="ja">Ja, berücksichtigen</button></div></div>
+        <div class="b-f"><span>Betreuungswunsch</span><div class="b-seg" id="b-btr"><button type="button" data-v="delegieren">Delegieren<small>„kümmert euch“</small></button><button type="button" data-v="mitgestalten">Mitgestalten<small>eigene Schwerpunkte</small></button></div></div>
+        <div class="b-f"><span>Interessen und Schwerpunkte</span><div class="b-chips" id="b-th"></div></div>
+        <label class="b-chk"><input type="checkbox" id="b-ruest"> Rüstung und Verteidigung ausschließen</label>
+      </div>
+      <div class="card">
+        <details id="b-istd"><summary style="cursor:pointer;font-weight:700;font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)">Bestehendes Vermögen (optional)</summary>
+          <p class="small mute" style="margin:6px 0 8px">Mit dem Ist-Vermögen schließt die Empfehlung gezielt die Lücken zum Soll-Portfolio.</p>
+          <div class="b-2" id="b-ist"></div></details>
+      </div>
+      <button type="button" class="btn b-zur" id="b-zur">Zur Empfehlung ↓</button>
+    </form>
+    <div class="b-res" id="b-out"></div>
+  </div>
+  <div id="b-palette" hidden>
+    <div class="b-pal-f">
+      <div class="seg" id="bp-kl" role="group" aria-label="Anlageklasse"></div>
+      <div class="row"><input id="bp-q" placeholder="Name, ISIN oder WKN suchen"><select id="bp-rk" style="min-height:44px;padding:6px 10px"><option value="">Alle Risikoklassen</option><option value="1">bis Risikoklasse 1</option><option value="2">bis Risikoklasse 2</option><option value="3">bis Risikoklasse 3</option><option value="4">bis Risikoklasse 4</option><option value="5">bis Risikoklasse 5</option></select>
+      <label class="b-chk" style="margin:0"><input type="checkbox" id="bp-esg"> nur ESG</label><label class="b-chk" style="margin:0"><input type="checkbox" id="bp-pass"> nur passend zum Profil</label></div>
+      <p class="small mute" style="margin:0" id="bp-n"></p>
+    </div>
+    <div class="b-pal" id="bp-l"></div>
+  </div>
+</section>
+
 <section class="view" id="v-nachrichten">
   <h2>Nachrichten</h2>
   <div class="row" style="margin-bottom:16px">
@@ -551,6 +709,7 @@ input[type=range]{width:100%;accent-color:var(--red);height:28px;border:0;backgr
 
 <nav class="tabbar" id="tabbar" aria-label="App-Navigation">
   <a href="#dashboard"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Heute</a>
+  <a href="#beratung"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5M15 6h6M15 10h6M17 14h4"/></svg>Beratung</a>
   <a href="#folien"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M7 13l3-3 3 2 4-4"/></svg>Folien</a>
   <a href="#nachrichten"><svg viewBox="0 0 24 24"><path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 8h3v9a2 2 0 0 1-2 2M8 9h5M8 13h5"/></svg>News</a>
   <a href="#handbuch"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19V5M9 7h6"/></svg>Wissen</a>
@@ -613,12 +772,12 @@ function claudeOeffnen(p){const a=document.createElement('a');a.href='https://cl
 async function kopieren(p,el){try{await navigator.clipboard.writeText(p);if(el)el.textContent='Auftrag kopiert. In Claude einfügen.'}catch(e){if(el)el.textContent='Kopieren nicht möglich.'}}
 
 /* Routing */
-const VIEWS=['dashboard','folien','nachrichten','handbuch','lernen','assistent'];
+const VIEWS=['dashboard','beratung','folien','nachrichten','handbuch','lernen','assistent'];
 function route(){const h=location.hash.slice(1);const v=VIEWS.includes(h)?h:'dashboard';
   VIEWS.forEach(x=>$('#v-'+x).classList.toggle('on',x===v));
   document.querySelectorAll('#nav a,#tabbar a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));
   if(matchMedia('(max-width:700px)').matches)scrollTo(0,0);
-  if(v==='folien')renderDeck();}
+  if(v==='folien')renderDeck();if(v==='beratung')setTimeout(renderBeratung);}
 addEventListener('hashchange',route);
 
 /* Meldungen */
@@ -1251,6 +1410,327 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[href^="http"]'
   if(!ios||inst||weg)return;const d=document.createElement('div');d.className='install';
   d.innerHTML='<img src="apple-touch-icon.png" alt=""><div><b>Als App installieren</b><p>Unten auf <b>Teilen</b> tippen, dann <b>„Zum Home-Bildschirm“</b>. Danach startet Orbit wie eine App, auch offline.</p></div><button class="x" aria-label="Hinweis schließen">×</button>';
   d.querySelector('button').onclick=()=>{d.remove();try{localStorage.setItem('pbh-install-weg','1')}catch(e){}};document.body.append(d)})();
+/* ===== Beratung: Produktpalette, Kundenprofil, Soll-Portfolio, Empfehlung ===== */
+const B_STAND='14.12.2026';
+const KLN={liq:'Einlagen',ren:'Renten',imm:'Immobilien',mix:'Multi-Asset',akt:'Aktien',vv:'Vermögensverwaltung'};
+const KLL={liq:'Einlagen und Liquidität',ren:'Rentenfonds',imm:'Offene Immobilienfonds',mix:'Misch- und vermögensverwaltende Fonds',akt:'Aktienfonds',vv:'Fondsvermögensverwaltung'};
+const KLF={liq:'#7aa2ff',ren:'#2bb5a8',imm:'#f0a53a',mix:'#a479ff',akt:'#ff6a4d',vv:'#3fbf7f'};
+const BKL=['liq','ren','imm','mix','akt'];
+const HZ={k:'kurzfristig',m:'mittelfristig',l:'langfristig'};
+const RKN={1:'sicherheitsorientiert',2:'konservativ',3:'ausgewogen',4:'wachstumsorientiert',5:'chancenorientiert'};
+const THEMEN={ki:'Künstliche Intelligenz',industrie:'Industrie 4.0 und Robotik',infra:'Infrastruktur',umwelt:'Umwelt und Klima',sicherheit:'Sicherheit und Verteidigung',megatrends:'Megatrends',dividende:'Dividenden',deutschland:'Deutschland',europa:'Europa'};
+const ZIEL={aufbau:'Vermögensaufbau',vorsorge:'Altersvorsorge',einkommen:'regelmäßige Erträge',erhalt:'Kapitalerhalt und Inflationsschutz'};
+const DEKANET='https://prod.dekanet.crednet.de/vertriebsplattform/produktverwaltung/fe/fonds/';
+/* Steuerliche Teilfreistellung nach § 20 InvStG je Anlageklasse */
+const TFS={akt:'Teilfreistellung 30 % (Aktienfonds, § 20 InvStG): nur 70 % der Erträge sind steuerpflichtig.',imm:'Teilfreistellung 60 % (Immobilienfonds), 80 % bei Schwerpunkt Auslandsimmobilien (§ 20 InvStG) – Einstufung lt. Fondsangaben.',mix:'Teilfreistellung 15 %, wenn der Fonds dauerhaft mindestens 25 % in Aktien anlegt (Mischfonds, § 20 InvStG) – lt. Fondsangaben prüfen.',ren:'Keine Teilfreistellung: Erträge voll abgeltungsteuerpflichtig.',liq:'Zinsen unterliegen der Abgeltungsteuer; Sparerpauschbetrag nutzen (Freistellungsauftrag).',vv:'Besteuerung je enthaltenem Fonds (Teilfreistellung je nach Fondsart).'};
+/* Typische Risiken je Anlageklasse */
+const KLR={akt:'Aktienkurse schwanken deutlich; zwischenzeitliche Verluste von 20 % und mehr sind möglich. Bei weltweiter Anlage zusätzlich Währungsrisiken.',ren:'Zinsänderungs- und Bonitätsrisiko: Steigende Zinsen drücken die Kurse bestehender Anleihen.',imm:'Mindesthaltedauer 24 Monate und Rückgabefrist 12 Monate (§ 255 KAGB, für Anteile ab 22.07.2013). Bewertungs- und Vermietungsrisiken.',mix:'Ergebnis hängt von der Steuerung des Fondsmanagements ab; Schwankungen je nach Aktienanteil.',liq:'Kaum Kursrisiko; real (nach Inflation und Steuern) oft geringer Vermögenszuwachs.',vv:'Ergebnis hängt von Strategie und Steuerung ab; Schwankungen je nach Aktienausrichtung.'};
+
+function bP(n,isin,wkn,kvg,kat,rk,perf,agio,hz,kl,o){return Object.assign({n,isin,wkn,kvg,kat,rk,perf,agio,hz,kl,th:[],tr:/ TF$/.test(n)?'TF':/ CF( \(A\))?$/.test(n)?'CF':''},o||{})}
+const DI='Deka Investment',DV='Deka Vermögensmanagement',DL='Deka International S.A.',DIm='Deka Immobilien Investment';
+const PRODUKTE=[
+ bP('Geldmarktkonto','','','Hausprodukt','Einlage, täglich verfügbar',1,null,0,'kml','liq',{fam:'gmk',kurz:'Verzinstes Konto mit täglicher Verfügbarkeit und variablem Zins.',pro:'Liquiditätsreserve und Parkposition: jederzeit verfügbar, ohne Kursrisiko.',achtung:'Zins variabel; nach Inflation und Steuern real oft kein Vermögenszuwachs. Konditionen lt. Aushang.'}),
+ bP('Sparkassenbrief normal','','','Hausprodukt','Einlage mit fester Laufzeit',1,null,0,'kml','liq',{fam:'skb',fest:true,kurz:'Feste Laufzeit, fester Zins: planbarer Ertrag.',pro:'Planbarkeit: Zins und Rückzahlung stehen von Anfang an fest; Institutssicherung.',achtung:'Während der Laufzeit grundsätzlich nicht verfügbar. Laufzeiten und Zinssatz lt. Aushang.'}),
+ bP('Sparkassenbrief Kombiprodukt','','','Hausprodukt','Einlage kombiniert mit Fondsanlage',1,null,0,'ml','liq',{fam:'kombi',kombi:true,kurz:'Sparkassenbrief kombiniert mit einer Fondsanlage (Aufteilung und Zinsvorteil lt. Hausangebot).',pro:'Sanfter Einstieg in Wertpapiere: ein Teil sicher und planbar, ein Teil mit Ertragschancen.',achtung:'Der Fondsteil ist eine eigene Wertpapieranlage und wird separat auf Geeignetheit geprüft.'}),
+ bP('Zuwachssparen','','','Hausprodukt','Sparform mit steigendem Zins',1,null,0,'ml','liq',{fam:'zuw',kurz:'Sparform, deren Zins über die Laufzeit Jahr für Jahr steigt.',pro:'Belohnt längeres Liegenlassen, ohne Kursrisiko.',achtung:'Verfügbarkeit und Zinsstaffel lt. Bedingungen.'}),
+ bP('Deka-ESG Renten CF (A)','LU0703711035','DK1A48',DL,'Rentenfonds ESG Unternehmens- und Staatsanleihen Welt',2,-0.26,2.5,'l','ren',{esg:true,aus:true,fam:'esgren',kurz:'Weltweite Staats- und Unternehmensanleihen, ausgewählt nach Nachhaltigkeitskriterien; ausschüttend.',pro:'Stabilisierender Rentenbaustein mit ESG-Ansatz und laufenden Ausschüttungen.',achtung:'Zinsänderungsrisiko; Fremdwährungsanteile möglich.'}),
+ bP('Deka-RentenStrategie Global CF','DE000DK2J6P1','DK2J6P',DI,'Rentenfonds Aggregate Welt flexibel EUR',2,-1.28,3,'ml','ren',{fam:'rsg',kurz:'Flexibel gesteuertes weltweites Anleiheportfolio mit Euro-Fokus.',pro:'Das Management kann Laufzeiten, Regionen und Anleihearten an das Zinsumfeld anpassen.',achtung:'Zinsänderungs- und Bonitätsrisiken; aktive Steuerung kann danebenliegen.'}),
+ bP('Deka-RentenStrategie Global TF','DE000DK2J6Q9','DK2J6Q',DI,'Rentenfonds Aggregate Welt flexibel EUR',2,-1.66,0,'m','ren',{fam:'rsg',kurz:'Wie die CF-Tranche, ohne Ausgabeaufschlag (höhere laufende Kosten).',pro:'Kein Ausgabeaufschlag: passend für kürzere Haltedauern.',achtung:'Laufende Kosten höher als bei der CF-Tranche (Basisinformationsblatt).'}),
+ bP('Deka-RentSpezial Plus 9/2031','DE000DK09W65','DK09W6',DI,'Rentenfonds Unternehmensanleihen Laufzeitfonds',2,null,1.5,'m','ren',{fam:'rsp',laufzeit:true,kurz:'Laufzeitfonds mit Unternehmensanleihen, der im September 2031 endet.',pro:'Planbarer Anlagezeitraum: Anleihen werden in der Regel bis zur Fälligkeit gehalten, das Zinsniveau beim Kauf wird weitgehend gesichert.',achtung:'Ausfallrisiko einzelner Unternehmen; bei vorzeitiger Rückgabe gilt der Tageskurs.'}),
+ bP('Deka-ImmobilienEuropa','DE0009809566','980956',DIm,'Immobilienfonds Europa',2,2.38,5.26,'ml','imm',{fam:'immeu',reg:'eu',kurz:'Offener Immobilienfonds mit Gewerbeimmobilien in europäischen Städten.',pro:'Sachwertbaustein mit traditionell geringen Schwankungen und laufenden Mieterträgen.',achtung:'Mindesthaltedauer 24 Monate, Rückgabefrist 12 Monate; Ausgabeaufschlag 5,26 %.'}),
+ bP('Deka-ImmobilienGlobal','DE0007483612','748361',DIm,'Immobilienfonds Welt',2,1.85,5.26,'ml','imm',{fam:'immgl',reg:'welt',kurz:'Offener Immobilienfonds mit Gewerbeimmobilien weltweit.',pro:'Weltweite Streuung über Länder, Mietmärkte und Währungen.',achtung:'Mindesthaltedauer 24 Monate, Rückgabefrist 12 Monate; Währungsrisiken.'}),
+ bP('Deka-ImmobilienMetropolen','DE000DK0TWX8','DK0TWX',DIm,'Immobilienfonds Welt',2,1.29,5.26,'ml','imm',{fam:'immme',reg:'welt',kurz:'Offener Immobilienfonds mit Schwerpunkt auf großen Metropolen weltweit.',pro:'Fokus auf liquide, gefragte Großstadtlagen.',achtung:'Mindesthaltedauer 24 Monate, Rückgabefrist 12 Monate; Währungsrisiken.'}),
+ bP('WestInvest InterSelect','DE0009801423','980142','WestInvest','Immobilienfonds Europa',2,2.22,5.26,'ml','imm',{fam:'wi',reg:'eu',kurz:'Offener Immobilienfonds mit Gewerbeimmobilien in Europa.',pro:'Etablierter Europa-Immobilienfonds als Ergänzung zur Streuung über Fondsmanager.',achtung:'Mindesthaltedauer 24 Monate, Rückgabefrist 12 Monate; Ausgabeaufschlag 5,26 %.'}),
+ bP('Deka-BasisAnlage moderat','DE000DK2CFQ9','DK2CFQ',DV,'Vermögensverwaltende Fonds Wachstum',2,4.16,3,'ml','mix',{str:'W',fam:'bam',komp:true,kurz:'Vermögensverwaltender Dachfonds: das Management mischt Anlageklassen und steuert die Gewichtung.',pro:'Breit gestreute Komplettlösung in einem Fonds, auch für kleinere Beträge und Sparpläne.',achtung:'Aktien- und Rentenanteil schwanken im Rahmen der Strategie; Ausgabeaufschlag 3 %.'}),
+ bP('Deka-BasisAnlage offensiv','DE000DK2CFT3','DK2CFT',DV,'Vermögensverwaltende Fonds Chance',3,13.33,5,'l','mix',{str:'C',fam:'bao',komp:true,kurz:'Vermögensverwaltender Dachfonds mit höherem Aktienanteil (Strategie Chance).',pro:'Chancenorientierte Komplettlösung in einem Fonds, auch als Sparplan.',achtung:'Höhere Schwankungen; Ausgabeaufschlag 5 %: nur bei langem Horizont sinnvoll.'}),
+ bP('Deka-BasisStrategie Flexibel CF','DE000DK2EAR4','DK2EAR',DI,'Mischfonds flexibel Welt klassisch',3,3.28,3.75,'ml','mix',{fam:'bsf',kurz:'Flexibler Mischfonds: Aktien-, Renten- und Liquiditätsanteil werden je nach Marktlage angepasst.',pro:'Das Management kann in schwachen Phasen defensiver werden: für Kunden, die die Quotensteuerung abgeben wollen.',achtung:'Taktische Entscheidungen können auch danebenliegen.'}),
+ bP('Deka-Multi Asset Income CF (A)','DE000DK2J662','DK2J66',DI,'Mischfonds konservativ Welt klassisch',3,3.92,3,'ml','mix',{aus:true,fam:'mai',kurz:'Konservativer Mischfonds, der auf laufende Erträge aus Zinsen und Dividenden ausgerichtet ist; ausschüttend.',pro:'Regelmäßige Ausschüttungen aus mehreren Ertragsquellen.',achtung:'Ausschüttungen sind nicht garantiert; Schwankungen durch Aktien- und Anleiheanteile.'}),
+ bP('Deka-GlobalChampions CF','DE000DK0ECU8','DK0ECU',DI,'Aktienfonds Welt Standardwerte Blend/Core',4,8.74,3.75,'l','akt',{rolle:'kern',fam:'gc',th:['welt'],kurz:'Weltweite Aktien von Unternehmen mit starker, dauerhafter Marktstellung.',pro:'Breit gestreuter Kernbaustein: Qualitätsunternehmen aus aller Welt.',achtung:'Aktien- und Währungsrisiken.'}),
+ bP('Deka-GlobalChampions TF','DE000DK0ECV6','DK0ECV',DI,'Aktienfonds Welt Standardwerte Blend/Core',4,7.96,0,'m','akt',{rolle:'kern',fam:'gc',th:['welt'],kurz:'Wie die CF-Tranche, ohne Ausgabeaufschlag (höhere laufende Kosten).',pro:'Weltweiter Kernbaustein für mittelfristige Anleger ohne Ausgabeaufschlag.',achtung:'Laufende Kosten höher als bei der CF-Tranche; Aktien- und Währungsrisiken.'}),
+ bP('Deka-ESG Aktien CF (A)','LU0703710904','DK1A47',DL,'Aktienfonds Welt Standardwerte Blend/Core',4,10.78,3.75,'l','akt',{rolle:'kern',esg:true,aus:true,fam:'esgakt',th:['welt'],kurz:'Weltweite Standardwerte, ausgewählt nach Nachhaltigkeitskriterien; ausschüttend.',pro:'Nachhaltiger, breit gestreuter Kernbaustein für Aktien weltweit.',achtung:'Aktien- und Währungsrisiken; ESG-Auswahl kann von breiten Indizes abweichen.'}),
+ bP('Deka-DividendenStrategie CF (A)','DE000DK2CDS0','DK2CDS',DI,'Aktienfonds Welt Dividende',3,15.43,3.75,'l','akt',{rolle:'kern',aus:true,fam:'divw',th:['dividende','welt'],kurz:'Weltweite Aktien mit attraktiven, möglichst stabilen Dividenden; ausschüttend.',pro:'Dividendenstarke Unternehmen schwanken oft weniger und liefern laufende Erträge.',achtung:'Aktien- und Währungsrisiken; Dividenden sind nicht garantiert.'}),
+ bP('Deka-ESG DividendenStrategie CF (A)','DE000DK0V521','DK0V52',DI,'Aktienfonds Welt Dividende',3,13.53,3.75,'l','akt',{rolle:'kern',esg:true,aus:true,fam:'divw',th:['dividende','welt'],kurz:'Dividendenstrategie weltweit mit Nachhaltigkeitskriterien; ausschüttend.',pro:'Verbindet laufende Dividendenerträge mit Nachhaltigkeit.',achtung:'Aktien- und Währungsrisiken; Dividenden sind nicht garantiert.'}),
+ bP('Deka-DividendenStrategie Europa CF (A)','DE000DK2J6T3','DK2J6T',DI,'Aktienfonds Europa Dividende',4,11.99,3.75,'l','akt',{rolle:'kern',reg:'eu',aus:true,fam:'diveu',th:['dividende','europa'],kurz:'Europäische Aktien mit attraktiven Dividenden; ausschüttend.',pro:'Ertragsstarke europäische Unternehmen, überwiegend ohne Fremdwährungsrisiko.',achtung:'Regionaler Schwerpunkt Europa; Aktienrisiken.'}),
+ bP('DekaFonds CF','DE0008474503','847450',DI,'Aktienfonds Deutschland Standard- und Nebenwerte',4,6.87,5.26,'l','akt',{rolle:'kern',reg:'de',fam:'dekafonds',th:['deutschland'],kurz:'Deutsche Aktien, Standard- und Nebenwerte.',pro:'Heimatmarkt-Baustein mit bekannten Unternehmen.',achtung:'Konzentration auf Deutschland; Ausgabeaufschlag 5,26 %.'}),
+ bP('Deka-MegaTrends CF','DE0005152706','515270',DI,'Aktienfonds Thema Megatrends',4,11.43,3.75,'l','akt',{rolle:'sat',fam:'mega',th:['megatrends'],kurz:'Weltweite Aktien aus langfristigen Wachstumstrends wie Technologie, Demografie und Gesundheit.',pro:'Breit aufgestellter Themenfonds: mehrere Zukunftstrends in einem Fonds.',achtung:'Themenschwerpunkt kann von breiten Märkten deutlich abweichen.'}),
+ bP('Deka-Infrastruktur Aktien CF','LU3077014135','A411WU',DL,'Aktienfonds Thema Infrastruktur',3,18.46,3.75,'l','akt',{rolle:'sat',fam:'infra',th:['infra'],kurz:'Aktien von Betreibern und Ausrüstern für Energie-, Verkehrs- und Digitalinfrastruktur.',pro:'Infrastruktur profitiert von hohem Investitionsbedarf; oft regulierte, planbare Erträge.',achtung:'Branchenkonzentration; Zins- und Regulierungsrisiken.'}),
+ bP('Deka-UmweltInvest CF','DE000DK0ECS2','DK0ECS',DI,'Aktienfonds Thema Alternative Energien und Umwelt',4,7.39,3.75,'l','akt',{rolle:'sat',esg:true,fam:'umwelt',th:['umwelt'],kurz:'Unternehmen aus Umwelttechnik, erneuerbaren Energien und Ressourceneffizienz.',pro:'Investiert gezielt in Lösungen für Klima- und Umweltschutz.',achtung:'Stark schwankendes Themensegment; Nachhaltigkeitseinstufung im Produktblatt prüfen.'}),
+ bP('Deka-UmweltInvest TF','DE000DK0ECT0','DK0ECT',DI,'Aktienfonds Thema Alternative Energien und Umwelt',4,6.62,0,'m','akt',{rolle:'sat',esg:true,fam:'umwelt',th:['umwelt'],kurz:'Wie die CF-Tranche, ohne Ausgabeaufschlag (höhere laufende Kosten).',pro:'Umweltthema für mittelfristige Anleger ohne Ausgabeaufschlag.',achtung:'Stark schwankendes Themensegment; laufende Kosten höher als CF.'}),
+ bP('Deka-Security and Defense CF','LU2941481082','A40VJQ',DL,'Aktienfonds Thema Sicherheit',4,10.49,3.75,'l','akt',{rolle:'sat',ruest:true,fam:'sec',th:['sicherheit'],kurz:'Unternehmen aus Verteidigung, Cyber- und öffentlicher Sicherheit.',pro:'Steigende Sicherheits- und Verteidigungsausgaben in Europa und weltweit.',achtung:'Politische Abhängigkeit; erfüllt Nachhaltigkeits- und Ausschlusswünsche vieler Kunden nicht.'}),
+ bP('Deka-Industrie 4.0 CF','LU1508359509','DK2J9F',DL,'Aktienfonds Thema Robotik und Automatisierung',5,1.99,3.75,'l','akt',{rolle:'sat',fam:'ind',th:['industrie'],kurz:'Unternehmen aus Automatisierung, Robotik und vernetzter Produktion.',pro:'Profitiert vom Produktivitätsschub durch Digitalisierung der Industrie.',achtung:'Risikoklasse 5: hohe Schwankungen, Konzentration auf Technologie.'}),
+ bP('Deka-Industrie 4.0 TF','LU1508360002','DK2J9G',DL,'Aktienfonds Thema Robotik und Automatisierung',5,1.26,0,'m','akt',{rolle:'sat',fam:'ind',th:['industrie'],kurz:'Wie die CF-Tranche, ohne Ausgabeaufschlag (höhere laufende Kosten).',pro:'Industrie 4.0 für mittelfristige Anleger ohne Ausgabeaufschlag.',achtung:'Risikoklasse 5: hohe Schwankungen.'}),
+ bP('Deka-Künstliche Intelligenz CF','LU2339791803','DK0LKU',DL,'Aktienfonds Thema Robotik und Automatisierung',5,7.84,3.75,'l','akt',{rolle:'sat',fam:'ki',th:['ki'],kurz:'Unternehmen, die künstliche Intelligenz entwickeln, bereitstellen oder intensiv nutzen.',pro:'Direkter Zugang zu einem der prägenden Technologietrends.',achtung:'Risikoklasse 5: hohe Bewertungen und starke Schwankungen möglich.'}),
+ bP('Deka-Künstliche Intelligenz TF','LU2339791985','DK0LKV',DL,'Aktienfonds Thema Robotik und Automatisierung',5,7.09,0,'m','akt',{rolle:'sat',fam:'ki',th:['ki'],kurz:'Wie die CF-Tranche, ohne Ausgabeaufschlag (höhere laufende Kosten).',pro:'KI-Thema für mittelfristige Anleger ohne Ausgabeaufschlag.',achtung:'Risikoklasse 5: starke Schwankungen.'})
+];
+/* Fondsvermögensverwaltung Deka-Connect+ */
+const CONNECT=[[30,'Ertrag Plus','E+',2,'ml',['XFF59999Z345','0DF590'],['XFF60999Z342','0DF600'],['XFF50999Z344','0DF500'],['XFF51999Z343','0DF510']],
+ [60,'Wachstum','W',3,'ml',['XFF77999Z343','0DF770'],['XFF78999Z342','0DF780'],['XFF68999Z344','0DF680'],['XFF69999Z343','0DF690']],
+ [80,'Chance','C',3,'l',['XFF95999Z341','0DF950'],['XFF96999Z340','0DF960'],['XFF86999Z342','0DF860'],['XFF87999Z341','0DF870']],
+ [100,'Chance Plus','C+',3,'l',['XFG14999Z348','0DG140'],['XFG15999Z347','0DG150'],['XFG05999Z349','0DG050'],['XFG06999Z348','0DG060']]];
+CONNECT.forEach(([q,kat,str,rk,hz,ind,kom,eind,ekom])=>{[[false,ind,kom],[true,eind,ekom]].forEach(([esg,a,b])=>{
+  [['Individual alle Themen',a,true],['Komfort',b,false]].forEach(([v,id,indiv])=>PRODUKTE.push(bP(`Deka-Connect+ ${esg?'ESG ':''}${q} ${v}`,id[0],id[1],DV,kat,rk,null,null,hz,'vv',{str,q,esg,indiv,komp:true,fam:'connect',
+   kurz:indiv?`Fondsvermögensverwaltung, Strategie ${kat}: Deka steuert die Fondsauswahl, der Kunde setzt über Themenbausteine eigene Schwerpunkte (hier alle Themen).`:`Fondsvermögensverwaltung, Strategie ${kat}: Deka übernimmt Fondsauswahl, Gewichtung und Umschichtungen vollständig.`,
+   pro:(indiv?'Professionelle Verwaltung plus persönliche Themenschwerpunkte.':'Rundum-sorglos: Der Kunde delegiert alle Anlageentscheidungen an Profis.')+` Die Zahl ${q} steht für die Aktienausrichtung der Strategie.`+(esg?' Nachhaltige Variante.':''),
+   achtung:'Pauschale Verwaltungsvergütung und Mindestanlage lt. Vertragsunterlagen prüfen; Aktienanteil gemäß Strategiebandbreite.'})))})});
+
+/* Soll-Portfolios (Strategien) mit Standard-Gewichtung in % */
+const SOLL={S:{n:'Sicherheit',rk:1,a:{liq:100,ren:0,imm:0,mix:0,akt:0}},E:{n:'Ertrag',rk:2,a:{liq:20,ren:50,imm:25,mix:5,akt:0}},EP:{n:'Ertrag Plus',rk:2,str:'E+',a:{liq:10,ren:35,imm:20,mix:35,akt:0}},W:{n:'Wachstum',rk:3,str:'W',a:{liq:5,ren:25,imm:15,mix:15,akt:40}},C:{n:'Chance',rk:4,str:'C',a:{liq:5,ren:10,imm:10,mix:10,akt:65}},CP:{n:'Chance Plus',rk:5,str:'C+',a:{liq:0,ren:0,imm:5,mix:5,akt:90}}};
+const SOLL_RK={1:'S',2:'EP',3:'W',4:'C',5:'CP'};
+const P0={kz:'',betrag:50000,rate:0,hz:'l',ziel:'aufbau',rk:3,kn:'erweitert',res:true,soll:'W',sollAuto:true,esg:'nein',btr:'delegieren',th:[],ruest:false,ist:{liq:0,ren:0,imm:0,mix:0,akt:0},tausch:{}};
+let BS={P:JSON.parse(JSON.stringify(P0)),saved:{},gew:{}};
+try{const s=JSON.parse(localStorage.getItem('orbit-beratung')||'null');if(s&&s.P)BS=Object.assign(BS,s);BS.P=Object.assign(JSON.parse(JSON.stringify(P0)),BS.P)}catch(e){}
+const bSpeichern=()=>{try{localStorage.setItem('orbit-beratung',JSON.stringify(BS))}catch(e){}};
+const sollRoh=k=>BS.gew[k]||SOLL[k].a;
+const sollA=k=>{const g=sollRoh(k),s=BKL.reduce((a,x)=>a+(g[x]||0),0)||1;return Object.fromEntries(BKL.map(x=>[x,(g[x]||0)/s*100]))};
+const zahl=s=>{const v=parseFloat(String(s||'').replace(/\./g,'').replace(',','.').replace(/[^\d.]/g,''));return isFinite(v)?v:0};
+const hzTxt=h=>h.split('').map(x=>HZ[x]).join(', ');
+const rkM=r=>`<span class="b-rkm" aria-label="Risikoklasse ${r} von 5">${[1,2,3,4,5].map(i=>`<i class="${i<=r?'on':''}"></i>`).join('')}</span>`;
+
+/* Geeignetheit: harte Ausschlüsse (x) und weiche Hinweise (w) */
+function bEignung(p,P){const x=[],w=[],ok=[];
+  if(p.rk>P.rk)x.push(`Risikoklasse ${p.rk} liegt über der Risikobereitschaft ${P.rk}`);else ok.push(`Risikoklasse ${p.rk} passt zur Risikobereitschaft des Kunden (${P.rk}, ${RKN[P.rk]})`);
+  if(!p.hz.includes(P.hz))x.push(`Zielmarkt-Horizont ${hzTxt(p.hz)} umfasst nicht ${HZ[P.hz]}`);else if(p.kl!=='liq')ok.push(`Anlagehorizont ${HZ[P.hz]} liegt im Zielmarkt des Produkts (${hzTxt(p.hz)})`);
+  if(P.ruest&&p.ruest)x.push('Kunde schließt Rüstung und Verteidigung aus');
+  if(p.rolle==='sat'&&P.kn==='basis')x.push('Themenfonds erfordern erweiterte Kenntnisse und Erfahrungen');
+  if(p.rk>=5&&P.kn!=='experte')x.push('Risikoklasse 5 erfordert umfangreiche Kenntnisse und Erfahrungen');
+  if(P.esg==='ja'&&p.kl!=='liq'&&!p.esg)w.push('Erfüllt die Nachhaltigkeitspräferenz nicht erkennbar: nur nach Anpassung der Präferenz durch den Kunden (dokumentieren)');
+  if(P.esg==='ja'&&p.esg)ok.push('Berücksichtigt die Nachhaltigkeitspräferenz (Einstufung nach Offenlegungsverordnung im Produktblatt bestätigen)');
+  return{x,w,ok,ja:!x.length}}
+
+/* Bewertung eines Produkts für den Kunden mit Begründungen */
+function bScore(p,P){let s=50;const g=[];
+  if(p.tr==='CF'&&P.hz==='l'){s+=8;g.push(PRODUKTE.some(q=>q.fam===p.fam&&q.tr==='TF')?'CF-Tranche: Der Ausgabeaufschlag verteilt sich über den langen Anlagehorizont, dafür sind die laufenden Kosten niedriger als bei der TF-Tranche.':'Der einmalige Ausgabeaufschlag verteilt sich über den langen Anlagehorizont.')}
+  if(p.tr==='TF'&&P.hz==='m'){s+=8;g.push('TF-Tranche ohne Ausgabeaufschlag: Bei 3 bis 5 Jahren würde sich ein Aufschlag kaum amortisieren.')}
+  if(P.esg==='ja'){if(p.esg)s+=22;else if(p.kl!=='liq')s-=30}
+  if(P.ziel==='einkommen'){if(p.aus){s+=18;g.push('Ausschüttende Tranche: liefert laufende Erträge, passend zum Ziel regelmäßiger Einnahmen.')}}
+  else if(p.aus&&(P.ziel==='aufbau'||P.ziel==='vorsorge'))s-=3;
+  const tm=(p.th||[]).filter(t=>P.th.includes(t));if(tm.length){s+=24;g.push('Greift den Schwerpunkt des Kunden auf: '+tm.map(t=>THEMEN[t]).join(', ')+'.')}
+  if(p.kl==='akt'&&p.rolle==='kern'){s+=10;if(p.th.includes('welt'))s+=8;else if(!tm.length)s-=8}
+  if(p.kl==='akt'&&p.th.includes('dividende')&&(P.ziel==='erhalt'||P.rk<=3)){s+=6;g.push('Dividendenstarke Qualitätswerte federn Schwankungen erfahrungsgemäß etwas ab – passend zur moderaten Risikobereitschaft.')}
+  if(p.kl==='mix'){s-=Math.abs(P.rk-p.rk)*6;if(P.btr==='delegieren'){s+=6;g.push('Das Fondsmanagement übernimmt die Steuerung der Anlageklassen – passend zum Wunsch, Entscheidungen abzugeben.')}}
+  if(P.ziel==='erhalt')s-=p.rk*3;
+  if(p.laufzeit&&P.hz==='m'){s+=12;g.push('Laufzeitfonds bis 09/2031: Das Laufzeitende passt zum mittelfristigen Horizont, die Rendite ist ab Kauf gut planbar.')}
+  if(p.kl==='imm'&&p.reg==='eu')s+=2;
+  if(p.kombi)s-=40;if(p.fest&&P.ziel!=='erhalt')s-=6;
+  s+=(p.perf||0)*.05;return{s,g}}
+
+/* Portfolioplanung */
+function bPlan(P){
+  const soll=SOLL[P.soll],sa=sollA(P.soll),hin=[],info=[];const betrag=Math.max(0,P.betrag);
+  const ist=P.ist,istSum=BKL.reduce((a,k)=>a+(ist[k]||0),0);
+  let neu={liq:0,ren:0,imm:0,mix:0,akt:0};
+  if(SOLL[P.soll].rk>P.rk)hin.push(`Das Soll-Portfolio „${soll.n}“ ist offensiver als die Risikobereitschaft ${P.rk} (${RKN[P.rk]}). Empfohlen wird „${SOLL[SOLL_RK[P.rk]].n}“; zu riskante Bausteine werden umgeschichtet.`);
+  if(P.hz==='k'){neu.liq=betrag;hin.push('Kurzfristiger Horizont (unter 3 Jahren): Wertpapiere passen nicht zum Zielmarkt, die Anlage erfolgt vollständig in Einlagen.')}
+  else{const tot=betrag+istSum,gap={};let gs=0;BKL.forEach(k=>{gap[k]=Math.max(0,sa[k]/100*tot-(ist[k]||0));gs+=gap[k]});
+    if(!istSum||gs<=0)BKL.forEach(k=>neu[k]=betrag*sa[k]/100);
+    else if(gs>=betrag)BKL.forEach(k=>neu[k]=gap[k]*betrag/gs);
+    else BKL.forEach(k=>neu[k]=gap[k]+(betrag-gs)*sa[k]/100);
+    if(istSum)info.push(`Bestehendes Vermögen von ${eur(istSum)} ist berücksichtigt: Die Neuanlage schließt vorrangig die Lücken zum Soll-Portfolio.`)}
+  if(!P.res&&betrag>0){const min=betrag*.1;if(neu.liq<min){const d=min-neu.liq;BKL.forEach(k=>{if(k!=='liq'&&neu[k]>0)neu[k]-=d*neu[k]/(betrag-neu.liq||1)});neu.liq=min}
+    hin.push('Keine Liquiditätsreserve vorhanden: Mindestens 10 % bleiben auf dem Geldmarktkonto. Höhe der Reserve (3 bis 6 Monatsausgaben) im Gespräch festlegen.')}
+  const elig=(kl,extra)=>PRODUKTE.filter(p=>p.kl===kl&&!p.kombi&&bEignung(p,P).ja&&(!extra||extra(p)));
+  const esgOk=p=>P.esg!=='ja'||p.esg||p.kl==='liq';
+  const FALL={akt:'mix',mix:'ren',imm:'ren',ren:'liq'};
+  ['akt','mix','imm','ren'].forEach(k=>{if(neu[k]<=0)return;if(!elig(k).length){const z=FALL[k];hin.push(`Für den Baustein ${KLN[k]} gibt es bei Risikoklasse ${P.rk} und ${HZ[P.hz]}em Horizont kein geeignetes Produkt: ${eur(neu[k])} gehen in ${KLN[z]}.`);neu[z]+=neu[k];neu[k]=0}});
+  const minPos=Math.max(1000,betrag*.04);
+  ['akt','mix','imm','ren'].forEach(k=>{if(neu[k]>0&&neu[k]<minPos){const z=BKL.filter(x=>x!==k&&neu[x]>0&&(x==='liq'||elig(x).length)).sort((a,b)=>neu[b]-neu[a])[0]||'liq';info.push(`Baustein ${KLN[k]} wäre mit ${eur(neu[k])} zu klein für eine eigene Position und wird ${KLN[z]} zugeschlagen.`);neu[z]+=neu[k];neu[k]=0}});
+  /* Themen ohne geeignetes Produkt erklären */
+  P.th.forEach(t=>{const pr=PRODUKTE.filter(p=>p.th.includes(t));if(pr.length&&!pr.some(p=>bEignung(p,P).ja)){const e=bEignung(pr[0],P);hin.push(`Schwerpunkt ${THEMEN[t]}: nicht empfohlen – ${e.x[0]}.`)}});
+  /* Positionen wählen */
+  const pos=[];
+  const rank=(L)=>L.map(p=>({p,...bScore(p,P)})).sort((a,b)=>b.s-a.s);
+  const pick=(L,n,used)=>{const r=[];for(const c of L){if(r.length>=n)break;if(used.has(c.p.fam))continue;r.push(c);used.add(c.p.fam)}return r};
+  const add=(k,c,betr,rolle)=>{pos.push({k,p:c.p,g:c.g,betr,rolle,alt:rank(elig(k,rolle==='sat'?q=>q.rolle==='sat':rolle==='kern'?q=>q.rolle!=='sat':null)).filter(x=>x.p!==c.p).slice(0,6)})};
+  ['akt','mix','imm','ren','liq'].forEach(k=>{const a=neu[k];if(a<=0)return;const used=new Set();
+    if(k==='akt'){let L=rank(elig('akt'));const esgL=L.filter(c=>esgOk(c.p));if(esgL.length)L=esgL.concat(L.filter(c=>!esgOk(c.p)));
+      const kern=L.filter(c=>c.p.rolle!=='sat'),sat=L.filter(c=>c.p.rolle==='sat'&&esgOk(c.p)&&c.p.th.some(t=>P.th.includes(t)));
+      if(P.esg==='ja')P.th.forEach(t=>{const pr=L.filter(c=>c.p.rolle==='sat'&&c.p.th.includes(t));if(pr.length&&!pr.some(c=>esgOk(c.p)))hin.push(`Schwerpunkt ${THEMEN[t]}: Der passende Themenfonds erfüllt die Nachhaltigkeitspräferenz nicht und wird deshalb nicht eingesetzt.`)});
+      let nSat=P.kn==='basis'||a<5000?0:Math.min(sat.length,a>=20000?2:1);const satAnteil=nSat?Math.min(.35,.15*nSat+.05):0;
+      const nKern=kern.length?(a>=50000&&kern.length>1?2:1):0;
+      if(!nKern&&!nSat){const z=['mix','ren'].find(x=>elig(x).length)||'liq';neu[z]+=a;neu.akt=0;return}
+      const kp=pick(kern,nKern,used),sp=pick(sat,nSat,used);const kAnt=sp.length?(kp.length?1-satAnteil:0):1;
+      kp.forEach((c,i)=>add('akt',c,a*kAnt*(kp.length===2?(i?.4:.6):1),'kern'));
+      sp.forEach(c=>add('akt',c,a*(kp.length?satAnteil:1)/sp.length,'sat'));
+      if(sp.length)info.push('Aktien nach dem Kern-Satelliten-Prinzip: Breit gestreute Kernfonds tragen das Portfolio, Themenfonds setzen gezielte Akzente (maximal ein gutes Drittel der Aktienquote).');}
+    else if(k==='liq'){const gmk=PRODUKTE.find(p=>p.fam==='gmk'),skb=PRODUKTE.find(p=>p.fam==='skb');
+      if((P.ziel==='erhalt'||P.rk===1)&&P.hz!=='k'&&a>=10000&&bEignung(skb,P).ja){add('liq',{p:gmk,g:['Täglich verfügbarer Teil als Reserve und für Gelegenheiten.']},a*.4,'kern');add('liq',{p:skb,g:['Fester Zins für den Teil, der sicher nicht benötigt wird – planbarer Ertrag.']},a*.6,'kern')}
+      else add('liq',{p:gmk,g:['Liquiditätsbaustein des Soll-Portfolios: jederzeit verfügbar, ohne Kursrisiko.']},a,'kern')}
+    else{let L=rank(elig(k));const esgL=L.filter(c=>esgOk(c.p));if(esgL.length)L=esgL.concat(L.filter(c=>!esgOk(c.p)));
+      let n=a>=40000?2:1;if(k==='mix'&&a<60000)n=1;
+      let sel=pick(L,n,used);
+      if(k==='imm'&&sel.length===2&&sel[0].p.reg===sel[1].p.reg){const o=L.find(c=>c.p.reg!==sel[0].p.reg&&!sel.includes(c));if(o)sel[1]=o}
+      sel.forEach((c,i)=>add(k,c,a*(sel.length===2?(i?.45:.55):1),'kern'))}});
+  pos.sort((a,b)=>BKL.indexOf(a.k)-BKL.indexOf(b.k)||(a.rolle==='sat')-(b.rolle==='sat')||b.betr-a.betr);
+  if(P.kn==='basis'&&P.hz!=='k'&&P.rk>=2)info.push('Für Wertpapier-Einsteiger: Das Sparkassenbrief Kombiprodukt verbindet einen festverzinsten Teil mit einem Fondsteil und erleichtert den ersten Schritt.');
+  /* Tausch durch den Berater */
+  pos.forEach((x,i)=>{const t=P.tausch[x.k+i];if(t){const np=PRODUKTE.find(p=>p.n===t);if(np&&bEignung(np,P).ja&&np!==x.p){x.alt=[{p:x.p,...bScore(x.p,P)}].concat(x.alt.filter(a=>a.p!==np));const sc=bScore(np,P);x.p=np;x.g=sc.g;x.getauscht=true}}});
+  /* Komplettlösung */
+  const komp=[];const str=SOLL[P.soll].str;
+  if(str&&P.hz!=='k'){const vv=PRODUKTE.filter(p=>p.kl==='vv'&&p.str===str&&!!p.esg===(P.esg==='ja')&&p.indiv===(P.btr==='mitgestalten'||P.th.length>0));
+    const fonds=PRODUKTE.filter(p=>p.komp&&p.kl==='mix'&&p.str===str);
+    vv.concat(fonds).forEach(p=>{const e=bEignung(p,P);komp.push({p,e})})}
+  /* Sparplan */
+  let spar=[];if(P.rate>0){if(P.hz==='k'){spar=[{p:PRODUKTE.find(p=>p.fam==='zuw'),r:P.rate,g:'Kurzer Horizont: Sparen ohne Kursrisiko.'}]}
+    else{const fp=pos.filter(x=>x.k!=='liq'&&!x.p.laufzeit&&x.k!=='imm').sort((a,b)=>b.betr-a.betr);const n=P.rate<150?1:P.rate<400?2:3;
+      let ws=fp.slice(0,n);if(!ws.length||P.rate<100){const ba=PRODUKTE.filter(p=>p.komp&&p.kl==='mix'&&bEignung(p,P).ja).sort((a,b)=>Math.abs(a.rk-P.rk)-Math.abs(b.rk-P.rk))[0];if(ba)ws=[{p:ba,betr:1}]}
+      if(!ws.length)spar=[{p:PRODUKTE.find(p=>p.fam==='zuw'),r:P.rate,g:'Kein passender Fonds: Sparen ohne Kursrisiko.'}];
+      else{const sum=ws.reduce((a,b)=>a+b.betr,0);let rest=P.rate;spar=ws.map((x,i)=>{const r=i===ws.length-1?rest:Math.min(rest,Math.max(25,Math.round(P.rate*x.betr/sum/5)*5));rest-=r;return{p:x.p,r,g:x.p.komp?'Komplettlösung in einem Fonds: ideal für kleinere Sparraten.':'Gleicher Baustein wie in der Einmalanlage: Die Sparrate baut die Soll-Struktur weiter auf.'}}).filter(x=>x.r>0)}}}
+  return{neu,pos,hin,info,komp,spar,betrag,istSum,sa,soll}}
+
+/* Darstellung */
+let bTab='ber';
+function bAllocBar(a,sum){sum=sum||BKL.reduce((s,k)=>s+(a[k]||0),0)||1;return BKL.map(k=>a[k]>0?`<i style="width:${(a[k]/sum*100).toFixed(2)}%;background:${KLF[k]}" title="${KLN[k]} ${pc(a[k]/sum*100,0)}"></i>`:'').join('')}
+const bLeg=()=>BKL.map(k=>`<span><i style="background:${KLF[k]}"></i>${KLN[k]}</span>`).join('');
+function bFormFill(){const P=BS.P;
+  $('#b-kz').value=P.kz;$('#b-betrag').value=P.betrag?P.betrag.toLocaleString('de-DE'):'';$('#b-rate').value=P.rate?P.rate.toLocaleString('de-DE'):'';$('#b-ziel').value=P.ziel;$('#b-reserve').checked=P.res;$('#b-ruest').checked=P.ruest;
+  const segs={'#b-hz':P.hz,'#b-rk':String(P.rk),'#b-kn':P.kn,'#b-esg':P.esg,'#b-btr':P.btr,'#b-soll':P.soll};
+  $('#b-soll').innerHTML=Object.entries(SOLL).map(([k,s])=>`<button type="button" data-v="${k}">${s.n}<small>ab RK ${s.rk}</small></button>`).join('');
+  Object.entries(segs).forEach(([s,v])=>document.querySelectorAll(s+' button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v)));
+  $('#b-th').innerHTML=Object.entries(THEMEN).map(([k,t])=>`<button type="button" data-v="${k}" aria-pressed="${P.th.includes(k)}">${t}</button>`).join('');
+  $('#b-ist').innerHTML=BKL.map(k=>`<label class="b-f"><span>${KLL[k]} (€)</span><input data-k="${k}" inputmode="numeric" value="${P.ist[k]?P.ist[k].toLocaleString('de-DE'):''}" placeholder="0"></label>`).join('');
+  const g=sollRoh(P.soll);$('#b-gew').innerHTML=BKL.map(k=>`<label>${KLN[k]}<input data-k="${k}" inputmode="numeric" value="${g[k]}"></label>`).join('');
+  $('#b-gs').innerHTML='<option value="">–</option>'+Object.keys(BS.saved).sort().map(k=>`<option${k===P.kz?' selected':''}>${esc(k)}</option>`).join('');
+  bSollInfo()}
+function bSollInfo(){const P=BS.P,g=sollA(P.soll),roh=sollRoh(P.soll),sum=BKL.reduce((a,k)=>a+(roh[k]||0),0);
+  $('#b-sollbar').innerHTML=bAllocBar(g);$('#b-sollleg').innerHTML=BKL.filter(k=>g[k]>0).map(k=>`<span><i style="background:${KLF[k]}"></i>${KLN[k]} ${Math.round(g[k])} %</span>`).join('');
+  $('#b-gewsum').textContent=sum===100?'Summe 100 %':`Summe ${sum} %: wird anteilig auf 100 % umgerechnet`;
+  const emp=SOLL_RK[P.rk];$('#b-sollhint').innerHTML=P.soll===emp?'<span style="color:var(--up)">passt zu RK '+P.rk+'</span>':SOLL[P.soll].rk>P.rk?'<span style="color:var(--down)">offensiver als RK '+P.rk+'</span>':'<span class="mute">defensiver als RK '+P.rk+'</span>'}
+function bRender(){bSollInfo();bSpeichern();if(bTab==='pal'){bPalette();return}
+  const P=BS.P,R=bPlan(P),el=$('#b-out');
+  if(!R.betrag&&!P.rate){el.innerHTML='<div class="empty">Einmalanlage oder Sparrate eingeben, um eine Empfehlung zu erhalten.</div>';return}
+  const sumPos=R.pos.reduce((a,x)=>a+x.betr,0)||1,fondsPos=R.pos.filter(x=>x.k!=='liq');
+  const wRk=R.pos.reduce((a,x)=>a+x.p.rk*x.betr,0)/sumPos,agio=R.pos.reduce((a,x)=>a+(x.p.agio||0)/100*x.betr,0);
+  const fs=fondsPos.reduce((a,x)=>a+x.betr,0),esgA=fs?fondsPos.filter(x=>x.p.esg).reduce((a,x)=>a+x.betr,0)/fs*100:0,ausA=fs?fondsPos.filter(x=>x.p.aus).reduce((a,x)=>a+x.betr,0)/fs*100:0;
+  const verf=R.pos.filter(x=>x.p.fam==='gmk').reduce((a,x)=>a+x.betr,0)/sumPos*100;
+  const neuA={};BKL.forEach(k=>neuA[k]=R.pos.filter(x=>x.k===k).reduce((a,x)=>a+x.betr,0));
+  const ges={};BKL.forEach(k=>ges[k]=neuA[k]+(P.ist[k]||0));
+  const name=P.kz?esc(P.kz):'den Kunden';
+  const warum=bWarum(P,R,wRk);
+  const posHTML=R.pos.map((x,i)=>{const p=x.p,e=bEignung(p,P);const altOpt=x.alt.length?`<label class="b-alt nur-berater b-noprint">Alternative wählen<select data-tausch="${x.k+i}"><option value="">${esc(p.n)} (aktuell)</option>${x.alt.map(a=>`<option value="${esc(a.p.n)}">${esc(a.p.n)} · RK ${a.p.rk}${a.p.esg?' · ESG':''}</option>`).join('')}</select></label>`:'';
+    return`<article class="b-p" style="--kf:${KLF[x.k]}"><div class="b-ph"><div><div class="b-kl">${KLN[x.k]}${x.rolle==='sat'?' · Satellit':x.k==='akt'?' · Kern':''}${x.getauscht?' · vom Berater gewählt':''}</div><h4>${esc(p.n)}</h4></div><div class="b-betr"><b>${eur(x.betr)}</b><small>${pc(x.betr/sumPos*100,1)}</small></div></div>
+    <div class="b-tags"><span>RK ${p.rk}${rkM(p.rk)}</span>${p.tr?`<span>${p.tr}</span>`:''}${p.esg?'<span class="esg">ESG</span>':''}${p.aus?'<span>ausschüttend</span>':''}${p.agio!=null&&p.kl!=='liq'?`<span>${p.agio?'Ausgabeaufschlag '+pc(p.agio,2):'kein Ausgabeaufschlag'}</span>`:''}${p.wkn?`<span class="nur-berater">WKN ${esc(p.wkn)}</span>`:''}</div>
+    <p class="small" style="margin:0">${esc(p.kurz)}</p>
+    <ul class="b-gr">${[esc(p.pro)].concat(x.g.map(esc)).map(t=>`<li>${t}</li>`).join('')}${e.ok.map(t=>`<li class="s nur-berater">${esc(t)}</li>`).join('')}${e.w.map(t=>`<li class="r">${esc(t)}</li>`).join('')}</ul>
+    <details><summary>Risiken, Kosten, Steuern</summary><ul class="b-gr"><li class="r">${esc(p.achtung)}</li><li class="r">${esc(KLR[p.kl])}</li><li class="s">${esc(TFS[p.kl])}</li>${p.agio?`<li class="s">Ausgabeaufschlag auf ${eur(x.betr)}: ca. ${eur(x.betr*p.agio/100)} (Rabatte nach Hausregelung)</li>`:''}</ul>
+    ${p.isin?`<p class="small mute nur-berater" style="margin:6px 0 0">${esc(p.kvg)} · ISIN ${esc(p.isin)} · ${esc(p.kat)} · <a href="${DEKANET+esc(p.isin)}">Vertriebsplattform</a></p>`:''}</details>${altOpt}</article>`}).join('');
+  const kompHTML=R.komp.length?R.komp.map(({p,e})=>`<article class="b-p" style="--kf:${KLF[p.kl]}"><div class="b-ph"><div><div class="b-kl">${p.kl==='vv'?'Fondsvermögensverwaltung':'Vermögensverwaltender Fonds'}</div><h4>${esc(p.n)}</h4></div><div class="b-betr"><b>${eur(R.betrag)}</b><small>${e.ja?'<span class="b-eig ja">geeignet</span>':'<span class="b-eig nein">nicht geeignet</span>'}</small></div></div>
+    <div class="b-tags"><span>RK ${p.rk}${rkM(p.rk)}</span><span>Strategie ${esc(p.kat)}</span>${p.esg?'<span class="esg">ESG</span>':''}${p.agio?`<span>Ausgabeaufschlag ${pc(p.agio,2)}</span>`:''}</div><p class="small" style="margin:0">${esc(p.kurz)}</p>
+    <ul class="b-gr"><li>${esc(p.pro)}</li><li>Entspricht dem Soll-Portfolio „${esc(R.soll.n)}“ in einer einzigen Lösung: kein eigenes Rebalancing nötig.</li>${e.x.map(t=>`<li class="r">${esc(t)}</li>`).join('')}${e.w.map(t=>`<li class="r">${esc(t)}</li>`).join('')}<li class="r">${esc(p.achtung)}</li></ul></article>`).join(''):'<div class="empty small">Für dieses Soll-Portfolio gibt es keine Komplettlösung in der Palette – die Bausteinlösung ist die passende Umsetzung.</div>';
+  const sparHTML=R.spar.length?`<div class="card"><div class="sect"><h3 style="margin:0">Sparplan: ${eur(P.rate)} im Monat</h3></div><div class="b-alloc">${R.spar.map(s=>`<div class="b-ar" style="grid-template-columns:minmax(0,1fr) 90px"><span><b style="text-align:left">${esc(s.p.n)}</b><br><span class="small mute">${esc(s.g)}</span></span><b>${eur(s.r)}</b></div>`).join('')}</div><p class="b-fuss" style="margin-top:8px">Bei Fonds mit Ausgabeaufschlag fällt dieser auf jede Rate an. Mindestraten lt. Hausangebot.</p></div>`:'';
+  const J=P.hz==='l'?15:P.hz==='m'?5:2;
+  el.innerHTML=`<div class="b-kopf"><div class="kick">Empfehlung für ${name} · Soll-Portfolio ${esc(R.soll.n)}</div><h3>${eur(R.betrag)} Einmalanlage${P.rate?' + '+eur(P.rate)+' monatlich':''}</h3><p>${warum}</p>
+    <div class="b-pills"><span>Risikoklasse ${P.rk} · ${RKN[P.rk]}</span><span>${HZ[P.hz]}</span><span>Ziel: ${ZIEL[P.ziel]}</span>${P.esg==='ja'?'<span>Nachhaltigkeit</span>':''}${P.th.map(t=>`<span>${THEMEN[t]}</span>`).join('')}</div></div>
+    ${R.hin.length||R.info.length?`<ul class="b-warn">${R.hin.map(t=>`<li>${esc(t)}</li>`).join('')}${R.info.map(t=>`<li class="i">${esc(t)}</li>`).join('')}</ul>`:''}
+    <div class="b-kpis"><div class="b-kpi"><span>Positionen</span><b>${R.pos.length}</b><small>${new Set(R.pos.map(x=>x.k)).size} Anlageklassen</small></div><div class="b-kpi"><span>Ø Risikoklasse</span><b>${wRk.toLocaleString('de-DE',{maximumFractionDigits:1})}</b><small>gewichtet, Kunde: ${P.rk}</small></div><div class="b-kpi"><span>Täglich verfügbar</span><b>${pc(verf,0)}</b><small>Geldmarktkonto</small></div><div class="b-kpi"><span>Ausgabeaufschläge</span><b>${eur(agio)}</b><small>${pc(agio/(sumPos)*100,2)} der Anlage, vor Rabatt</small></div>${fs?`<div class="b-kpi"><span>ESG-Anteil</span><b>${pc(esgA,0)}</b><small>der Fondsanlage</small></div><div class="b-kpi"><span>Ausschüttend</span><b>${pc(ausA,0)}</b><small>der Fondsanlage</small></div>`:''}</div>
+    <div class="card"><div class="sect" style="flex-wrap:wrap"><h3 style="margin:0">Struktur: Soll und Vorschlag</h3><div class="b-leg">${bLeg()}</div></div><div class="b-alloc">
+      <div class="b-ar"><span>Soll (${esc(R.soll.n)})</span><div class="b-mini">${bAllocBar(R.sa)}</div><b>100 %</b></div>
+      <div class="b-ar"><span>Neuanlage</span><div class="b-mini">${bAllocBar(neuA)}</div><b>${eur(sumPos)}</b></div>
+      ${R.istSum?`<div class="b-ar"><span>Ist bisher</span><div class="b-mini">${bAllocBar(P.ist)}</div><b>${eur(R.istSum)}</b></div><div class="b-ar"><span>Gesamt danach</span><div class="b-mini">${bAllocBar(ges)}</div><b>${eur(R.istSum+sumPos)}</b></div>`:''}</div>
+      <table class="b-szt" style="margin-top:10px"><tr><th>Anlageklasse</th><th>Soll</th>${R.istSum?'<th>Ist</th>':''}<th>Neu</th>${R.istSum?'<th>Danach</th>':''}</tr>${BKL.map(k=>{const tg=BKL.reduce((a,x)=>a+ges[x],0)||1,ti=R.istSum||1;return`<tr><td><i style="display:inline-block;width:9px;height:9px;border-radius:3px;background:${KLF[k]};margin-right:6px"></i>${KLN[k]}</td><td>${Math.round(R.sa[k])} %</td>${R.istSum?`<td>${pc((P.ist[k]||0)/ti*100,0)}</td>`:''}<td>${eur(neuA[k])}</td>${R.istSum?`<td>${pc(ges[k]/tg*100,0)}</td>`:''}</tr>`}).join('')}</table></div>
+    <div class="b-sec"><h3>Variante A: Bausteinlösung</h3><span class="small mute">Einzelfonds je Anlageklasse, maßgeschneidert</span></div>
+    <div class="b-pos">${posHTML}</div>
+    <div class="b-sec"><h3>Variante B: Komplettlösung</h3><span class="small mute">Eine Lösung für das ganze Soll-Portfolio</span></div>
+    <div class="b-var">${kompHTML}</div>
+    <div class="card"><h3>Bausteine oder Komplettlösung?</h3><div class="b-leit"><div><b>Bausteinlösung passt, wenn …</b><ol><li>der Kunde Ist-Vermögen hat und Lücken gezielt schließen will,</li><li>eigene Schwerpunkte (Themen, Ausschüttung, Region) wichtig sind,</li><li>der Betrag groß genug für mehrere Positionen ist.</li></ol></div><div><b>Komplettlösung passt, wenn …</b><ol><li>der Kunde Entscheidungen abgeben möchte,</li><li>regelmäßiges Rebalancing automatisch passieren soll,</li><li>Einfachheit und ein einziger Ansprechpunkt im Vordergrund stehen.</li></ol></div></div></div>
+    ${sparHTML}
+    <div class="card"><div class="sect"><h3 style="margin:0">Beispielrechnung über ${J} Jahre</h3><span class="small mute">vor Kosten und Steuern, keine Prognose</span></div>${bSzenario(R.betrag,P.rate,J)}</div>
+    <div class="card nur-berater b-noprint"><h3>Gesprächsleitfaden</h3>${bLeitfaden(P)}</div>
+    <div class="b-akt b-noprint"><button class="btn" id="b-copy">Zusammenfassung kopieren</button><button class="btn ghost" id="b-print">Drucken / PDF</button><button class="btn ghost nur-berater" id="b-claude">Mit Claude prüfen</button><span class="small mute" id="b-copyst"></span></div>
+    <p class="b-fuss">Entscheidungshilfe für das Beratungsgespräch, keine Anlageberatung durch Orbit. Ersetzt nicht die Geeignetheitsprüfung, die Geeignetheitserklärung und die Dokumentation im Beratungssystem des Hauses. Produktdaten (Risikoklasse, Ausgabeaufschlag, Zielmarkt, Wertentwicklung) laut Vertriebsplattform, Stand ${B_STAND}; vor dem Gespräch mit aktuellem Basisinformationsblatt und Factsheet abgleichen. Soll-Gewichtungen sind Orbit-Standardwerte und können angepasst werden.</p>`;
+  el.querySelectorAll('[data-tausch]').forEach(s=>s.onchange=()=>{if(s.value)BS.P.tausch[s.dataset.tausch]=s.value;else delete BS.P.tausch[s.dataset.tausch];bRender()});
+  $('#b-copy').onclick=()=>kopieren(bText(P,R),$('#b-copyst'));
+  $('#b-print').onclick=()=>{el.querySelectorAll('.b-p details').forEach(d=>d.open=true);print()};
+  $('#b-claude').onclick=()=>claudeOeffnen(REGELN+'\n\nPrüfe als erfahrener Private-Banking-Berater kritisch diesen anonymisierten Portfolio-Vorschlag aus der Deka-Produktpalette. Bewerte Geeignetheit (Risikoklasse, Horizont, Ziel, Nachhaltigkeitspräferenz), Streuung, Kosten und Klumpenrisiken. Nenne Verbesserungen und die drei wichtigsten Punkte für das Kundengespräch.\n\n'+bText(P,R))}
+
+function bWarum(P,R,wRk){const t=[];
+  t.push(`Das Portfolio folgt dem Soll-Portfolio „${R.soll.n}“ und bleibt mit einer gewichteten Risikoklasse von ${wRk.toLocaleString('de-DE',{maximumFractionDigits:1})} innerhalb der Risikobereitschaft ${P.rk} (${RKN[P.rk]}).`);
+  if(P.hz==='l')t.push('Der lange Horizont erlaubt einen höheren Sachwertanteil: Schwankungen haben Zeit, sich auszugleichen, und Ausgabeaufschläge verteilen sich über viele Jahre.');
+  else if(P.hz==='m')t.push('Für den mittelfristigen Horizont werden Tranchen ohne Ausgabeaufschlag und planbare Bausteine bevorzugt.');
+  if(P.ziel==='einkommen')t.push('Ausschüttende Fonds sorgen für laufende Erträge.');
+  if(P.ziel==='vorsorge')t.push('Thesaurierende Kernbausteine nutzen den Zinseszins für die Altersvorsorge.');
+  if(P.ziel==='erhalt')t.push('Der Schwerpunkt liegt auf stabilen Bausteinen, Sachwerte schützen vor Inflation.');
+  if(P.esg==='ja')t.push('Die Nachhaltigkeitspräferenz wird vorrangig berücksichtigt.');
+  const kl=new Set(R.pos.map(x=>x.k)).size;if(kl>2)t.push(`Die Streuung über ${kl} Anlageklassen senkt das Risiko einzelner Märkte.`);
+  return esc(t.join(' '))}
+
+function bSzenario(B,R,J){const zeile=(r)=>{const m=Math.pow(1+r,1/12)-1;const fv=B*Math.pow(1+r,J)+(R?(m?R*(Math.pow(1+m,12*J)-1)/m:R*12*J):0);return fv};
+  const ein=B+R*12*J;return`<table class="b-szt"><tr><th>Wertentwicklung p. a.</th><th>Endwert</th><th>Ertrag</th></tr>${[0,.02,.04,.06].map(r=>{const v=zeile(r);return`<tr><td>${r?pc(r*100,0):'0 % (nur Einzahlung)'}</td><td>${eur(v)}</td><td class="${v-ein>0?'up':''}">${eur(v-ein)}</td></tr>`}).join('')}</table><p class="b-fuss" style="margin-top:6px">Eingezahlt: ${eur(ein)}. Annahme gleichbleibender jährlicher Wertentwicklung; tatsächliche Ergebnisse schwanken und können negativ sein.</p>`}
+
+function bLeitfaden(P){const ew=[['„Der Ausgabeaufschlag ist mir zu hoch.“','Bei langem Horizont verteilt er sich: 3,75 % auf 10 Jahre sind rechnerisch unter 0,4 % pro Jahr. Für kürzere Horizonte gibt es TF-Tranchen ohne Aufschlag. Rabatte nach Hausregelung prüfen.'],
+ ['„Jetzt ist doch ein schlechter Zeitpunkt.“','Den perfekten Einstieg trifft niemand verlässlich. Alternative: gestaffelter Einstieg über mehrere Monate oder Sparplan, um Kursschwankungen auszugleichen (Durchschnittskosteneffekt).'],
+ ['„Festgeld bringt doch auch Zinsen.“','Für planbare Beträge ja (Sparkassenbrief). Nach Inflation und Steuern bleibt real aber oft wenig. Sachwerte wie Aktien und Immobilien bieten langfristig höhere Chancen, bei Schwankungen.'],
+ ['„Was, wenn es wieder kracht?“','Die Struktur ist auf die Risikobereitschaft abgestimmt. Die Beispielrechnung und die Risikoklasse zeigen offen, welche Schwankungen möglich sind. Wichtig: Liquiditätsreserve getrennt halten, damit nie in einer Krise verkauft werden muss.'],
+ ['„Offene Immobilienfonds – sind die sicher?“','Sie investieren in viele vermietete Gewerbeimmobilien und schwanken traditionell gering. Wichtig sind Mindesthaltedauer 24 Monate und Rückgabefrist 12 Monate: nur Geld, das länger liegen kann.']];
+ return`<div class="b-leit"><div><b>Bedarfsanalyse: Fragen an den Kunden</b><ol><li>Wofür ist das Geld gedacht, und wann wird es gebraucht?</li><li>Wie haben Sie in der letzten Börsenkrise reagiert?</li><li>Welche Rolle spielt das Geld in Ihrem Gesamtvermögen?</li><li>Sind regelmäßige Auszahlungen wichtig?</li><li>Gibt es Themen, die Ihnen wichtig sind oder die Sie ausschließen möchten?</li><li>Wie viel möchten Sie selbst entscheiden, wie viel abgeben?</li><li>Gibt es absehbare Ereignisse (Ruhestand, Erbe, Immobilie)?</li></ol>
+ <p class="b-fuss" style="margin-top:8px">Pflicht im Beratungsgespräch: Kenntnisse und Erfahrungen, finanzielle Verhältnisse inklusive Verlusttragfähigkeit, Anlageziele inklusive Risikotoleranz und Nachhaltigkeitspräferenzen (§ 64 Abs. 3 WpHG, Art. 54 DV (EU) 2017/565).</p></div>
+ <div><b>Einwände souverän beantworten</b>${ew.map(([a,b])=>`<div class="b-ew"><b>${a}</b>${b}</div>`).join('')}</div></div>`}
+
+function bText(P,R){const s=R.pos.reduce((a,x)=>a+x.betr,0)||1;return[`Anlagevorschlag (Orbit), Stand ${new Date().toLocaleDateString('de-DE')}`,`Kunde: ${P.kz||'ohne Kürzel'}`,`Einmalanlage: ${eur(R.betrag)}${P.rate?' · Sparrate: '+eur(P.rate)+' mtl.':''}`,`Risikobereitschaft: ${P.rk} (${RKN[P.rk]}) · Horizont: ${HZ[P.hz]} · Ziel: ${ZIEL[P.ziel]} · Kenntnisse: ${P.kn}`,`Nachhaltigkeitspräferenz: ${P.esg==='ja'?'ja':'keine'} · Betreuung: ${P.btr}${P.th.length?' · Schwerpunkte: '+P.th.map(t=>THEMEN[t]).join(', '):''}${P.ruest?' · Ausschluss Rüstung':''}`,`Soll-Portfolio: ${R.soll.n} (${BKL.map(k=>KLN[k]+' '+Math.round(R.sa[k])+' %').join(', ')})`,R.istSum?`Bestehendes Vermögen: ${eur(R.istSum)} (${BKL.filter(k=>P.ist[k]).map(k=>KLN[k]+' '+eur(P.ist[k])).join(', ')})`:'',
+ '','Variante A – Bausteinlösung:',...R.pos.map(x=>`- ${x.p.n}${x.p.isin?' ('+x.p.isin+')':''}: ${eur(x.betr)} (${pc(x.betr/s*100,1)}), RK ${x.p.rk}. Begründung: ${[x.p.pro].concat(x.g).join(' ')}`),
+ R.komp.length?'\nVariante B – Komplettlösung:\n'+R.komp.map(k=>`- ${k.p.n}: ${k.e.ja?'geeignet':'nicht geeignet ('+k.e.x.join('; ')+')'}`).join('\n'):'',
+ R.spar.length?'\nSparplan:\n'+R.spar.map(x=>`- ${x.p.n}: ${eur(x.r)} mtl.`).join('\n'):'',
+ R.hin.length?'\nHinweise:\n'+R.hin.map(t=>'- '+t).join('\n'):'',
+ '\nEntscheidungshilfe; Geeignetheitsprüfung und Dokumentation im Beratungssystem des Hauses. Produktdaten Stand '+B_STAND+'.'].filter(x=>x!=='').join('\n')}
+
+/* Produktpalette */
+let bpKl='';
+function bPalette(){const P=BS.P,q=($('#bp-q').value||'').toLowerCase().trim(),rk=+$('#bp-rk').value||0,esgN=$('#bp-esg').checked,pass=$('#bp-pass').checked;
+  const kls=[['','Alle'],['liq','Einlagen'],['ren','Renten'],['imm','Immobilien'],['mix','Multi-Asset'],['vv','Vermögensverwaltung'],['akt','Aktien Kern'],['sat','Aktien Themen']];
+  $('#bp-kl').innerHTML=kls.map(([k,t])=>`<button data-k="${k}" aria-pressed="${k===bpKl}">${t} <span class="mute" style="font-weight:500">${k?PRODUKTE.filter(p=>k==='sat'?p.rolle==='sat':k==='akt'?p.kl==='akt'&&p.rolle!=='sat':p.kl===k).length:PRODUKTE.length}</span></button>`).join('');
+  $('#bp-kl').querySelectorAll('button').forEach(b=>b.onclick=()=>{bpKl=b.dataset.k;bPalette()});
+  const L=PRODUKTE.filter(p=>(!bpKl||(bpKl==='sat'?p.rolle==='sat':bpKl==='akt'?p.kl==='akt'&&p.rolle!=='sat':p.kl===bpKl))&&(!q||(p.n+' '+p.isin+' '+p.wkn+' '+p.kat).toLowerCase().includes(q))&&(!rk||p.rk<=rk)&&(!esgN||p.esg)&&(!pass||bEignung(p,P).ja));
+  $('#bp-n').textContent=`${L.length} von ${PRODUKTE.length} Produkten · Stand ${B_STAND} · Eignung bezogen auf das aktuelle Kundenprofil (RK ${P.rk}, ${HZ[P.hz]})`;
+  $('#bp-l').innerHTML=L.map(p=>{const e=bEignung(p,P);return`<button class="b-pk${e.ja?'':' nein'}" style="--kf:${KLF[p.kl]}" data-n="${esc(p.n)}"><span class="b-kl">${KLL[p.kl]}${p.rolle==='sat'?' · Thema':''}</span><h4>${esc(p.n)}</h4><p>${esc(p.kurz)}</p>
+   <div class="b-tags"><span>RK ${p.rk}${rkM(p.rk)}</span>${p.tr?`<span>${p.tr}</span>`:''}${p.esg?'<span class="esg">ESG</span>':''}${p.aus?'<span>ausschüttend</span>':''}<span>${esc(hzTxt(p.hz))}</span></div>
+   <div class="b-zz"><span>${p.perf!=null?'Wertentw. <b class="'+(p.perf>=0?'up':'down')+'">'+(p.perf>=0?'+':'−')+pc(Math.abs(p.perf),2)+'</b>':'&nbsp;'}</span><span>${p.agio!=null&&p.kl!=='liq'?(p.agio?'AA '+pc(p.agio,2):'ohne AA'):''}</span><span class="b-eig ${e.ja?'ja':'nein'}">${e.ja?'passt':'passt nicht'}</span></div></button>`}).join('')||'<div class="empty">Keine Produkte für diese Auswahl.</div>';
+  $('#bp-l').querySelectorAll('.b-pk').forEach(b=>b.onclick=()=>bProdukt(PRODUKTE.find(p=>p.n===b.dataset.n)))}
+function bProdukt(p){const P=BS.P,e=bEignung(p,P),sc=bScore(p,P);
+  $('#mk-in').innerHTML=`<button class="x" id="mk-x" aria-label="Schließen">×</button><div class="small mute">${KLL[p.kl]} · ${esc(p.kat)}</div><h3 style="font-size:22px;margin:4px 0 8px">${esc(p.n)}</h3>
+  <div class="b-tags"><span>RK ${p.rk}${rkM(p.rk)}</span>${p.tr?`<span>${p.tr}-Tranche</span>`:''}${p.esg?'<span class="esg">ESG</span>':''}${p.aus?'<span>ausschüttend</span>':''}</div>
+  <p>${esc(p.kurz)}</p><dl class="kv">${p.isin?`<dt>ISIN / WKN</dt><dd>${esc(p.isin)} / ${esc(p.wkn)}</dd>`:''}<dt>Gesellschaft</dt><dd>${esc(p.kvg)}</dd><dt>Risikoklasse</dt><dd>${p.rk} von 5</dd><dt>Anlagehorizont</dt><dd>${esc(hzTxt(p.hz))}</dd>${p.kl!=='liq'?`<dt>Ausgabeaufschlag</dt><dd>${p.agio==null?'lt. Vertragsunterlagen':p.agio?pc(p.agio,2):'keiner'}</dd>`:''}${p.perf!=null?`<dt>Wertentwicklung</dt><dd class="${p.perf>=0?'up':'down'}">${(p.perf>=0?'+':'−')+pc(Math.abs(p.perf),2)} <span class="mute small">lt. Vertriebsplattform</span></dd>`:''}<dt>Steuer</dt><dd>${esc(TFS[p.kl])}</dd></dl>
+  <div class="lead"><b>Verkaufsargument</b>${esc(p.pro)}</div><div class="impuls"><b>Worauf achten: </b>${esc(p.achtung)} ${esc(KLR[p.kl])}</div>
+  <h3 style="margin:14px 0 6px;font-size:16px">Eignung für das aktuelle Profil${P.kz?' ('+esc(P.kz)+')':''}: <span class="b-eig ${e.ja?'ja':'nein'}">${e.ja?'passt':'passt nicht'}</span></h3>
+  <ul class="b-gr">${e.ok.map(t=>`<li>${esc(t)}</li>`).join('')}${sc.g.map(t=>`<li>${esc(t)}</li>`).join('')}${e.x.map(t=>`<li class="r">${esc(t)}</li>`).join('')}${e.w.map(t=>`<li class="r">${esc(t)}</li>`).join('')}</ul>
+  ${p.isin?`<p class="small nur-berater" style="margin:10px 0 0"><a href="${DEKANET+esc(p.isin)}">In der Vertriebsplattform öffnen</a></p>`:''}`;
+  const d=$('#mk');if(!d.open){try{d.showModal()}catch(err){d.setAttribute('open','')}}$('#mk-x').onclick=()=>d.close()}
+
+/* Risiko-Fragebogen (Gesprächshilfe) */
+const FB=[['Erfahrung mit Wertpapieren',['Keine, bisher nur Sparbuch und Festgeld','Erste Erfahrungen mit Fonds','Mehrere Jahre mit Fonds oder Anleihen','Auch Aktien, Themen- oder Spezialfonds']],
+ ['Ihre Anlage verliert vorübergehend 20 %. Was tun Sie?',['Ich verkaufe, um weitere Verluste zu vermeiden','Ich bin beunruhigt, halte aber','Ich halte gelassen','Ich kaufe nach']],
+ ['Was ist Ihnen wichtiger?',['Sicherheit, auch bei geringem Ertrag','Eher Sicherheit','Ausgewogenes Verhältnis','Eher Ertragschancen','Hohe Ertragschancen, auch bei starken Schwankungen']],
+ ['Welchen Anteil Ihres Vermögens macht die Anlage aus?',['Mehr als drei Viertel','Die Hälfte bis drei Viertel','Ein Viertel bis die Hälfte','Weniger als ein Viertel']],
+ ['Könnten Sie das Geld vorzeitig brauchen?',['Ja, wahrscheinlich','Vielleicht','Nein, es ist langfristig verfügbar']]];
+function bFragebogen(){$('#mk-in').innerHTML=`<button class="x" id="mk-x" aria-label="Schließen">×</button><div class="small mute">Gesprächshilfe, ersetzt nicht den WpHG-Bogen</div><h3 style="font-size:22px;margin:4px 0 12px">Risikobereitschaft ermitteln</h3>
+  <form class="b-fb" id="fb">${FB.map(([q,a],i)=>`<fieldset><legend>${i+1}. ${q}</legend>${a.map((t,j)=>`<label><input type="radio" name="f${i}" value="${j}" required> ${t}</label>`).join('')}</fieldset>`).join('')}
+  <div id="fb-e" class="lead" hidden></div><div class="row"><button class="btn">Auswerten</button></div></form>`;
+  const d=$('#mk');if(!d.open){try{d.showModal()}catch(err){d.setAttribute('open','')}}$('#mk-x').onclick=()=>d.close();
+  $('#fb').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);let s=0;FB.forEach((_,i)=>s+=+f.get('f'+i));const rk=s<=2?1:s<=5?2:s<=8?3:s<=11?4:5;
+    const kn=['basis','basis','erweitert','experte'][+f.get('f0')];const r=$('#fb-e');r.hidden=false;
+    r.innerHTML=`<b>Ergebnis: ${s} von 15 Punkten</b>Vorschlag Risikoklasse <b style="display:inline;color:var(--ink)">${rk} (${RKN[rk]})</b>, Kenntnisse ${kn==='basis'?'Basis':kn==='erweitert'?'erweitert':'umfangreich'}.${+f.get('f4')===0?' Hinweis: Geld wird eventuell vorzeitig gebraucht – kurzen Horizont prüfen.':''}<div class="row" style="margin-top:8px"><button type="button" class="btn" id="fb-ok">Übernehmen</button></div>`;
+    $('#fb-ok').onclick=()=>{const P=BS.P;P.rk=rk;P.kn=kn;if(P.sollAuto)P.soll=SOLL_RK[rk];if(+f.get('f4')===0&&P.hz==='l')P.hz='m';P.tausch={};d.close();bFormFill();bRender()}}}
+
+/* Ereignisse */
+function bSeg(sel,f){$(sel).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;f(b.dataset.v);BS.P.tausch={};bFormFill();bRender()})}
+bSeg('#b-hz',v=>BS.P.hz=v);bSeg('#b-kn',v=>BS.P.kn=v);bSeg('#b-esg',v=>BS.P.esg=v);bSeg('#b-btr',v=>BS.P.btr=v);
+bSeg('#b-rk',v=>{BS.P.rk=+v;if(BS.P.sollAuto)BS.P.soll=SOLL_RK[v]});bSeg('#b-soll',v=>{BS.P.soll=v;BS.P.sollAuto=v===SOLL_RK[BS.P.rk]});
+bSeg('#b-th',v=>{const t=BS.P.th;BS.P.th=t.includes(v)?t.filter(x=>x!==v):t.concat(v)});
+let bT;const bLater=()=>{clearTimeout(bT);bT=setTimeout(bRender,250)};
+$('#b-kz').oninput=e=>{BS.P.kz=e.target.value.trim();bSpeichern()};
+['#b-betrag','#b-rate'].forEach(s=>$(s).addEventListener('input',e=>{BS.P[s==='#b-betrag'?'betrag':'rate']=zahl(e.target.value);BS.P.tausch={};bLater()}));
+['#b-betrag','#b-rate'].forEach(s=>$(s).addEventListener('blur',e=>{const v=zahl(e.target.value);e.target.value=v?v.toLocaleString('de-DE'):''}));
+$('#b-ziel').onchange=e=>{BS.P.ziel=e.target.value;BS.P.tausch={};bRender()};
+$('#b-reserve').onchange=e=>{BS.P.res=e.target.checked;bRender()};$('#b-ruest').onchange=e=>{BS.P.ruest=e.target.checked;BS.P.tausch={};bRender()};
+$('#b-ist').addEventListener('input',e=>{const k=e.target.dataset.k;if(k){BS.P.ist[k]=zahl(e.target.value);BS.P.tausch={};bLater()}});
+$('#b-gew').addEventListener('input',()=>{const g={};$('#b-gew').querySelectorAll('input').forEach(i=>g[i.dataset.k]=Math.max(0,Math.min(100,Math.round(zahl(i.value)))));if(BKL.reduce((a,x)=>a+g[x],0)>0)BS.gew[BS.P.soll]=g;BS.P.tausch={};bSollInfo();bLater()});
+$('#b-gewr').onclick=()=>{delete BS.gew[BS.P.soll];bFormFill();bRender()};
+$('#b-fbb').onclick=bFragebogen;$('#b-zur').onclick=()=>$('#b-out').scrollIntoView({behavior:'smooth'});
+$('#b-save').onclick=()=>{const k=BS.P.kz||'Kunde '+(Object.keys(BS.saved).length+1);BS.P.kz=k;BS.saved[k]=JSON.parse(JSON.stringify(BS.P));bSpeichern();bFormFill();$('#b-save').textContent='Gespeichert';setTimeout(()=>$('#b-save').textContent='Speichern',1500)};
+$('#b-neu').onclick=()=>{BS.P=JSON.parse(JSON.stringify(P0));bFormFill();bRender()};
+$('#b-del').onclick=()=>{if(BS.P.kz&&BS.saved[BS.P.kz]&&confirm('Profil „'+BS.P.kz+'“ löschen?')){delete BS.saved[BS.P.kz];BS.P=JSON.parse(JSON.stringify(P0));bFormFill();bRender()}};
+$('#b-gs').onchange=e=>{const s=BS.saved[e.target.value];if(s){BS.P=Object.assign(JSON.parse(JSON.stringify(P0)),JSON.parse(JSON.stringify(s)));bFormFill();bRender()}};
+$('#b-tab').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;bTab=b.dataset.t;$('#b-tab').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#b-beratung').hidden=bTab!=='ber';$('#b-palette').hidden=bTab!=='pal';bRender()});
+['#bp-q','#bp-rk','#bp-esg','#bp-pass'].forEach(s=>$(s).addEventListener(s==='#bp-q'?'input':'change',bPalette));
+let bInit=false;function renderBeratung(){if(!bInit){bInit=true;bFormFill()}bRender()}
 }
 </script>
 </body>
