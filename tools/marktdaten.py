@@ -4,6 +4,8 @@
   data/markt.json          Marktübersicht (letzter Kurs, Veränderung, Mini-Verlauf) und
                            berechnete Tops/Flops je Index (Mitglieder aus tools/indizes.json)
 Nur Standardbibliothek. Läuft im GitHub-Actions-Workflow .github/workflows/marktdaten.yml.
+Aufruf ohne Argument: voller Lauf (10 Jahre neu). Mit "schnell": nur der letzte Monat, wird in den
+vorhandenen Verlauf eingefügt (für die Aktualisierung alle 15 Minuten während der Handelszeit).
 """
 import json, os, sys, time, datetime as dt, urllib.request, urllib.parse
 
@@ -51,6 +53,8 @@ import http.cookiejar, concurrent.futures as cf, csv, io, threading
 _jar = http.cookiejar.CookieJar()
 _op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(_jar))
 _crumb = {'v': None}
+SCHNELL = len(sys.argv) > 1 and sys.argv[1] == 'schnell'
+ZEIT = {}  # Symbol -> Zeitpunkt des letzten Kurses (ISO, UTC)
 STAT = {'yahoo_ok': 0, 'yahoo_fehler': 0, 'stooq_ok': 0, 'stooq_fehler': 0, 'codes': {}}
 _lock = threading.Lock()
 START = time.time()
@@ -104,12 +108,21 @@ def yahoo(sym, rng):
         res = res[0]
         ts = res.get('timestamp') or []
         cl = (((res.get('indicators') or {}).get('quote') or [{}])[0]).get('close') or []
-        off = (res.get('meta') or {}).get('gmtoffset') or 0
+        meta = res.get('meta') or {}
+        off = meta.get('gmtoffset') or 0
         pts = {}
         for t, c in zip(ts, cl):
             if c is None or c != c or c <= 0:
                 continue
             pts[dt.datetime.fromtimestamp(t + off, dt.timezone.utc).date().isoformat()] = float(c)
+        # aktueller Kurs bei laufendem Handel
+        rp, rt = meta.get('regularMarketPrice'), meta.get('regularMarketTime')
+        if isinstance(rp, (int, float)) and rp > 0 and isinstance(rt, (int, float)) and pts:
+            d = dt.datetime.fromtimestamp(rt + off, dt.timezone.utc).date().isoformat()
+            if d >= max(pts):
+                pts[d] = float(rp)
+                with _lock:
+                    ZEIT[sym] = dt.datetime.fromtimestamp(rt, dt.timezone.utc).replace(microsecond=0).isoformat()
         return sorted(pts.items())
     return None
 
@@ -187,20 +200,33 @@ def schreibe(pfad, obj):
     os.replace(tmp, pfad)
 
 
+def verlauf(pfad, pts):
+    """Im Schnelllauf die neuen Punkte in den gespeicherten Verlauf einfügen."""
+    if not SCHNELL:
+        return pts
+    try:
+        alt = json.load(open(pfad, encoding='utf-8')).get('punkte') or []
+    except Exception:
+        return pts
+    ab = pts[0][0]
+    return [(d, c) for d, c in alt if d < ab] + list(pts)
+
+
 def main():
     os.makedirs(HIST, exist_ok=True)
     heute = dt.date.today().isoformat()
     werte, fehler = {}, []
     reihen = {}
     yahoo_anmelden()
-    alle = viele([w[2] for w in WERTE], '10y')
+    alle = viele([w[2] for w in WERTE], '1mo' if SCHNELL else '10y')
     for wid, name, sym, gruppe, dez, einheit in WERTE:
         pts = alle.get(sym)
         if not pts or len(pts) < 2:
             fehler.append(name)
             continue
-        reihen[wid] = pts
         alt = os.path.join(HIST, wid + '.json')
+        pts = verlauf(alt, pts)
+        reihen[wid] = pts
         schreibe(alt, {'id': wid, 'name': name, 'symbol': sym, 'quelle': 'Tagesschlusskurse, Yahoo Finance',
                        'dezimalen': dez, 'einheit': einheit, 'stand': pts[-1][0],
                        'punkte': [[d, rund(c, dez)] for d, c in pts]})
@@ -209,10 +235,14 @@ def main():
                       'wert': rund(c1, dez), 'vortag': rund(c0, dez), 'datum': d1,
                       'aenderung': round((c1 / c0 - 1) * 100, 2),
                       'spark': [rund(c, dez) for _, c in pts[-23:]]}
+        if ZEIT.get(sym):
+            werte[wid]['zeit'] = ZEIT[sym]
     # Gold in Euro aus Gold (USD) und EUR/USD
     if 'Gold_USD' in reihen and 'EUR_USD' in reihen:
         fx = dict(reihen['EUR_USD'])
         pts = [(d, c / fx[d]) for d, c in reihen['Gold_USD'] if d in fx and fx[d] > 0]
+        if SCHNELL and pts:
+            pts = verlauf(os.path.join(HIST, 'Gold_EUR.json'), pts[-23:])
         if len(pts) > 1:
             schreibe(os.path.join(HIST, 'Gold_EUR.json'), {'id': 'Gold_EUR', 'name': 'Gold (EUR)', 'symbol': 'GC=F / EURUSD=X',
                      'quelle': 'Gold-Future in USD umgerechnet mit EUR/USD, Yahoo Finance', 'dezimalen': 2, 'einheit': '€',
@@ -221,6 +251,8 @@ def main():
             werte['Gold_EUR'] = {'name': 'Gold (EUR)', 'gruppe': 'Rohstoffe', 'dezimalen': 2, 'einheit': '€',
                                  'wert': round(c1, 2), 'vortag': round(c0, 2), 'datum': d1,
                                  'aenderung': round((c1 / c0 - 1) * 100, 2), 'spark': [round(c, 2) for _, c in pts[-23:]]}
+            if ZEIT.get('GC=F'):
+                werte['Gold_EUR']['zeit'] = ZEIT['GC=F']
 
     # Tops und Flops aus den Indexmitgliedern
     cfg = json.load(open(os.path.join(ROOT, 'tools', 'indizes.json'), encoding='utf-8'))
@@ -251,7 +283,7 @@ def main():
                         'fallend': sum(1 for z in zeilen if z['aenderung'] < 0),
                         'tops': zeilen[:n], 'flops': list(reversed(zeilen[-n:]))})
 
-    print('::notice title=Marktdaten::' + json.dumps({'werte': len(werte), 'topflop': len(topflop), 'fehlend': fehler, 'crumb': bool(_crumb['v']), 'sekunden': int(time.time() - START), **STAT}, ensure_ascii=False))
+    print('::notice title=Marktdaten::' + json.dumps({'werte': len(werte), 'topflop': len(topflop), 'fehlend': fehler, 'crumb': bool(_crumb['v']), 'sekunden': int(time.time() - START), 'modus': 'schnell' if SCHNELL else 'voll', **STAT}, ensure_ascii=False))
     for ix in topflop:
         if ix['anzahl'] < ix['mitglieder'] * 0.9:
             print(f"::warning title=Tops/Flops {ix['index']}::nur {ix['anzahl']} von {ix['mitglieder']} Werten; ohne Daten: {' '.join(ix['ohne_daten'])}")
@@ -260,7 +292,7 @@ def main():
         sys.exit(1)
     jetzt = dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat()
     schreibe(os.path.join(DATA, 'markt.json'), {
-        'stand': jetzt, 'quelle': 'Yahoo Finance, Tagesschlusskurse; Tops/Flops berechnet aus den Indexmitgliedern (Liste Stand ' + cfg.get('stand', '') + ')',
+        'stand': jetzt, 'modus': 'schnell' if SCHNELL else 'voll', 'quelle': 'Yahoo Finance, Tagesschlusskurse und bei laufendem Handel aktuelle Kurse; Tops/Flops berechnet aus den Indexmitgliedern (Liste Stand ' + cfg.get('stand', '') + ')',
         'gruppen': [{'name': g, 'werte': [w[0] for w in WERTE if w[3] == g and w[0] in werte] + (['Gold_EUR'] if g == 'Rohstoffe' and 'Gold_EUR' in werte else [])} for g in GRUPPEN],
         'werte': werte, 'topflop': topflop, 'fehlend': fehler})
     print(f'{len(werte)} Werte, {len(topflop)} Tops/Flops-Listen, fehlend: {fehler}')

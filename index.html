@@ -512,10 +512,13 @@ function renderDashboard(){
   const kern=(b.kernpunkte||[]);const side=$('#d-side');
   if(kern.length){side.hidden=false;side.innerHTML='<b>Drei Dinge, die man heute wissen sollte</b><ul>'+kern.map(k=>`<li>${esc(k)}</li>`).join('')+'</ul>'}else side.hidden=true;
   const m=b.markt||[];
-  $('#d-kpis').innerHTML=m.map((r,i)=>{if(!r.wert&&!r.aenderung)return'';const a=String(r.aenderung||'');const c=/^[−-]/.test(a)?'down':/^\+/.test(a)?'up':'';const has=(r.schlagzeilen||[]).length||r.einfach;
-    const mw=markt&&markt.werte&&markt.werte[idVon(r.kurs||r.name)];
-    return `<button class="kpi k-${c}" data-m="${i}" aria-label="${esc(r.name)}: Hintergründe anzeigen">${has?'<i class="dot" aria-hidden="true"></i>':''}<span>${esc(r.name)}</span><b>${esc(r.wert||'–')}</b>${a?`<em class="${c}">${esc(a)}</em>`:''}${mw&&mw.spark?`<i class="sp">${spark(mw.spark)}</i>`:''}</button>`}).join('');
-  $('#d-kpinote').textContent=(m[0]&&m[0].stand?'Stand: '+m[0].stand+'. ':'')+(m.length?'Kachel antippen für Schlagzeilen und Erklärung.':'');
+  const MW=markt&&markt.werte||{};const live=r=>{const w=MW[idVon(r.kurs||r.name)];return w&&w.datum&&(!b.datum||w.datum>=b.datum)?w:null};let nLive=0;
+  $('#d-kpis').innerHTML=m.map((r,i)=>{if(!r.wert&&!r.aenderung)return'';const mw=MW[idVon(r.kurs||r.name)];const lw=live(r);
+    if(/tagesverlauf/i.test(r.name)&&lw)return'';
+    const a=lw?chgTxt(lw):String(r.aenderung||'');const c=lw?(lw.gruppe==='Zinsen'?(lw.wert>lw.vortag?'up':lw.wert<lw.vortag?'down':''):kl(lw.aenderung)):/^[−-]/.test(a)?'down':/^\+/.test(a)?'up':'';const has=(r.schlagzeilen||[]).length||r.einfach;if(lw)nLive++;
+    return `<button class="kpi k-${c}" data-m="${i}" aria-label="${esc(r.name)}: Hintergründe anzeigen">${has?'<i class="dot" aria-hidden="true"></i>':''}<span>${esc(r.name.replace(/ \(Tagesverlauf\)$/i,''))}</span><b>${esc(lw?wertTxt(lw):r.wert||'–')}</b>${a?`<em class="${c}">${esc(a)}</em>`:''}${mw&&mw.spark?`<i class="sp">${spark(mw.spark)}</i>`:''}</button>`}).join('');
+  const st=markt&&markt.stand?new Date(markt.stand):null;
+  $('#d-kpinote').textContent=(nLive&&st&&!isNaN(st)?'Kurse: Stand '+st.toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+' Uhr, alle 15 Minuten aktualisiert (Yahoo Finance). ':m[0]&&m[0].stand?'Stand: '+m[0].stand+'. ':'')+(m.length?'Kachel antippen für Schlagzeilen und Erklärung.':'');
   $('#d-items').innerHTML=sortIt(b.items).map(itemHTML).join('');renderFilt();renderExtras();
   const dk=b.deka,el=$('#d-deka');
   const dm=(dk&&dk.meldungen)||[];
@@ -539,8 +542,8 @@ function renderTF(){const L=tfListen(),box=$('#d-tfu');if(!L.length){box.hidden=
     return `<button class="tfc" data-t="${i}" aria-label="${esc(t.index)}: Tops und Flops anzeigen"><div class="h"><b>${esc(t.index)}</b>${w?`<em class="${kl(w.aenderung)}">${esc(pct(w.aenderung))}</em>`:''}</div>${br}
       <ul>${(src.tops||[]).slice(0,3).map(x=>li(x,au)).join('')}</ul><ul style="border-top:1px solid var(--line);margin-top:4px;padding-top:2px">${(src.flops||[]).slice(0,3).map(x=>li(x,au)).join('')}</ul></button>`}).join('');
   const d=L.map(t=>t.auto&&t.auto.datum).filter(Boolean).sort().pop();
-  $('#tfu-n').textContent=d?'Schluss '+deDate(d):'';
-  $('#tfu-s').textContent=(L.length>1?'Wischen oder antippen für alle Werte mit Gründen. ':'Antippen für Details. ')+(L.some(t=>t.auto)?'Berechnet aus den Schlusskursen der Indexmitglieder.':'')}
+  const heute=d&&d===new Date().toLocaleDateString('sv-SE');$('#tfu-n').textContent=d?(heute?'Heute, laufend':'Schluss '+deDate(d)):'';
+  $('#tfu-s').textContent=(L.length>1?'Wischen oder antippen für alle Werte mit Gründen. ':'Antippen für Details. ')+(L.some(t=>t.auto)?'Berechnet aus den Kursen der Indexmitglieder.':'')}
 $('#tfu-l').addEventListener('click',e=>{const k=e.target.closest('[data-t]');if(!k)return;const t=tfListen()[+k.dataset.t];if(!t)return;
   const w=markt&&markt.werte&&t.id&&markt.werte[t.id];const gr=n=>{const all=[...((t.br||{}).tops||[]),...((t.br||{}).flops||[])];const f=all.find(x=>norm(x.name)===norm(n));return f&&f.grund||''};
   const auto=t.auto?['tops','flops'].map(k=>(t.auto[k]||[]).map(x=>({name:x.name,aenderung:pct(x.aenderung)+' · '+nf(x.kurs,2),grund:gr(x.name)}))):null;
@@ -586,6 +589,7 @@ function einblenden(){if(!zeigeIO)return;document.querySelectorAll('#v-dashboard
 let markt=null,muG='Wichtigste';const histCache={};
 const WICHTIG=['DAX','MDax','TecDAX','SDAX','Euro_Stoxx_50','Stoxx_600','Dow_Jones','SundP_500','Nasdaq_100','MSCI_World','Nikkei_225','EUR_USD','Gold_EUR','Brent','Bitcoin'];
 function idVon(n){if(!n)return null;const k=kurse[n];if(k&&k._id)return k._id;const W=(markt&&markt.werte)||{};if(W[n])return n;const z=norm(n);return Object.keys(W).find(id=>norm(W[id].name)===z||norm(id)===z)||(k?null:null)}
+const zeitTxt=w=>{const z=w.zeit?new Date(w.zeit):null;if(z&&!isNaN(z)&&z.toDateString()===new Date().toDateString())return z.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+' Uhr';return deDate(w.datum)};
 const wertTxt=w=>nf(w.wert,w.dezimalen??2)+(w.einheit==='%'?' %':w.einheit?' '+w.einheit:'');
 const chgTxt=w=>w.gruppe==='Zinsen'?((w.wert-w.vortag)>=0?'+':'−')+nf(Math.abs(w.wert-w.vortag),2)+' Pp.':pct(w.aenderung);
 function spark(v){if(!v||v.length<2)return '<svg></svg>';const lo=Math.min(...v),hi=Math.max(...v),r=hi-lo||1;const c=v[v.length-1]>=v[0]?'var(--up)':'var(--down)';
@@ -595,10 +599,10 @@ function renderMU(){const box=$('#d-mu');if(!markt||!markt.werte||!Object.keys(m
   if(!G.find(g=>g.name===muG))muG=G[0].name;
   $('#mu-t').innerHTML=G.map(g=>`<button data-g="${esc(g.name)}" aria-pressed="${g.name===muG}">${esc(g.name)}</button>`).join('');
   $('#mu-l').innerHTML=G.find(g=>g.name===muG).werte.filter(id=>W[id]).map(id=>{const w=W[id];const c=w.gruppe==='Zinsen'?(w.wert>w.vortag?'up':w.wert<w.vortag?'down':''):kl(w.aenderung);
-    return `<button class="mu-r" data-id="${esc(id)}" aria-label="${esc(w.name)}: Kursverlauf anzeigen"><span class="n">${esc(w.name)}<small>${esc(deDate(w.datum))}</small></span>${spark(w.spark)}<b>${esc(wertTxt(w))}</b><em class="${c}">${esc(chgTxt(w))}</em></button>`}).join('');
+    return `<button class="mu-r" data-id="${esc(id)}" aria-label="${esc(w.name)}: Kursverlauf anzeigen"><span class="n">${esc(w.name)}<small>${esc(zeitTxt(w))}</small></span>${spark(w.spark)}<b>${esc(wertTxt(w))}</b><em class="${c}">${esc(chgTxt(w))}</em></button>`}).join('');
   const st=markt.stand?new Date(markt.stand):null;
   $('#mu-d').textContent=st&&!isNaN(st)?'Abruf '+st.toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+' Uhr':'';
-  $('#mu-s').textContent='Schlusskurse; bei laufendem Handel der Stand zum Abrufzeitpunkt. Veränderung zum Vortag, Quelle: Yahoo Finance. Antippen für den Verlauf bis zu 10 Jahre.'}
+  $('#mu-s').textContent='Während der Handelszeit alle 15 Minuten aktualisiert (Kurse teils bis 15 Min. verzögert), sonst Schlusskurse. Veränderung zum Vortag, Quelle: Yahoo Finance. Antippen für den Verlauf bis zu 10 Jahre.'}
 $('#mu-t').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b){muG=b.dataset.g;renderMU()}});
 $('#mu-l').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)zeigeWert(b.dataset.id)});
 async function holeHist(id){if(!id)return null;if(id in histCache)return histCache[id];
@@ -613,8 +617,9 @@ async function zeigeWert(id,r){const b=briefings[0]||{};
   if(!r)r=(b.markt||[]).find(x=>(x.wert||x.aenderung)&&idVon(x.kurs||x.name)===id&&!/tagesverlauf/i.test(x.name))||null;
   const w=markt&&markt.werte&&markt.werte[id];const ku=kurse[id]||(r&&kurse[r.kurs||r.name])||null;
   await holeHist(id);const k=verlauf(id,ku);
+  const lw=r&&w&&w.datum&&(!b.datum||w.datum>=b.datum)?w:null;if(lw)r=Object.assign({},r,{wert:wertTxt(w),aenderung:chgTxt(w),stand_eigen:(w.zeit&&zeitTxt(w).endsWith('Uhr')?'Stand '+zeitTxt(w):'Schluss '+deDate(w.datum))+' (Yahoo Finance); Hintergründe aus dem Briefing'});
   const a=r?String(r.aenderung||''):w?chgTxt(w):'';const c=/^[−-]/.test(a)?'down':/^\+/.test(a)?'up':'';const hs=r&&r.schlagzeilen||[];
-  const kopf=r?`${esc(r.name)} · ${esc(r.stand_eigen||(b.markt[0]||{}).stand||'')}`:`${esc(w?w.name:id)}${w?' · Schluss '+esc(deDate(w.datum)):''}`;
+  const kopf=r?`${esc(r.name.replace(/ \(Tagesverlauf\)$/i,''))} · ${esc(r.stand_eigen||(b.markt[0]||{}).stand||'')}`:`${esc(w?w.name:id)}${w?(w.zeit&&zeitTxt(w).endsWith('Uhr')?' · Stand '+esc(zeitTxt(w)):' · Schluss '+esc(deDate(w.datum))):''}`;
   $('#mk-in').innerHTML=`<button class="x" id="mk-x" aria-label="Schließen">×</button><div class="small mute">${kopf}</div>
   <div class="big">${esc(r?(r.wert||'–'):w?wertTxt(w):'–')} <span class="${c}" style="font-size:.55em">${esc(a)}</span></div>
   ${k?chartHTML(k):''}
@@ -936,6 +941,7 @@ addEventListener('online',()=>laden());
 renderDashboard();renderNews();renderTeile();renderLernStand();route();laden();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){renderLernStand();if(Date.now()-ladeZeit>30000)laden()}});
 addEventListener('pageshow',e=>{if(e.persisted)laden()});
+setInterval(()=>{if(document.visibilityState==='visible'&&Date.now()-ladeZeit>5*60*1000)laden()},60*1000);
 /* Offline-Betrieb und automatische Updates */
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
   const hatteSW=!!navigator.serviceWorker.controller;let neu=false;
