@@ -281,7 +281,8 @@ def main():
                         'mitglieder': len(ix['werte']), 'ohne_daten': ohne,
                         'steigend': sum(1 for z in zeilen if z['aenderung'] > 0),
                         'fallend': sum(1 for z in zeilen if z['aenderung'] < 0),
-                        'tops': zeilen[:n], 'flops': list(reversed(zeilen[-n:]))})
+                        'tops': zeilen[:n], 'flops': list(reversed(zeilen[-n:])),
+                        'alle': [{'n': z['name'], 'k': z['kurs'], 'a': z['aenderung']} for z in zeilen]})
 
     print('::notice title=Marktdaten::' + json.dumps({'werte': len(werte), 'topflop': len(topflop), 'fehlend': fehler, 'crumb': bool(_crumb['v']), 'sekunden': int(time.time() - START), 'modus': 'schnell' if SCHNELL else 'voll', **STAT}, ensure_ascii=False))
     for ix in topflop:
