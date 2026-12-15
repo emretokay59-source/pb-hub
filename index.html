@@ -554,6 +554,38 @@ input[type=range]{width:100%;accent-color:var(--red);height:28px;border:0;backgr
 .b-kopf{background:var(--card)!important;color:var(--ink)!important;border:1px solid var(--line);border-left:5px solid var(--ink);border-radius:14px!important}
 .b-kopf h3{color:var(--ink)!important}.b-kopf .kick{color:var(--mute);opacity:1}.b-kopf p{opacity:1}
 .b-pills span{background:var(--bg)!important;border-color:var(--line)!important;color:var(--ink)}
+
+/* Heute: Alter des Briefings, Tageskarte, ruhigere Kacheln */
+.band::before,.band::after{display:none}
+.sect h3::before{display:none}
+.band .alt{margin:10px 0 4px;padding:10px 14px;border-radius:10px;background:#ffd98a;color:#2b1d00;font-size:15px;font-weight:600;line-height:1.45}
+.band .meta{opacity:.8;font-weight:500}
+.band p.alt[hidden]{display:none}
+#d-fazit,#d-kunde{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+#d-fazit.auf,#d-kunde.auf{display:block}
+.band .mehr{background:none;border:0;color:#fff;font-weight:600;font-size:15px;padding:0;min-height:44px;cursor:pointer;text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(255,255,255,.45)}
+.band .mehr:hover{text-decoration-color:#fff}.band .mehr[hidden]{display:none}
+.tag{order:2;display:grid;grid-template-columns:minmax(0,1fr);background:var(--card);border:1px solid var(--line);border-radius:20px}
+.tag[hidden]{display:none}
+.bento>.kpiwrap{order:3}.bento>#d-globus{order:4}
+.tg-s{padding:20px 22px;min-width:0}.tg-s+.tg-s{border-top:1px solid var(--line)}
+.tg-s h3{font-size:17px;margin:0 0 10px}.tg-s h3 small{display:block;font-size:13px;font-weight:500;color:var(--mute)}
+.tg-s p{margin:0}.tg-s ul{list-style:none;margin:0;padding:0}
+.tg-l li{font-weight:600;padding:7px 0;line-height:1.4}.tg-l li+li{border-top:1px solid var(--line)}
+.tg-n{margin-top:14px;font-size:14.5px;line-height:1.45}.tg-n b{display:block;font-size:13.5px;color:var(--mute);font-weight:600;margin-bottom:2px}.tg-n span{display:block;padding:2px 0}
+.tg-i li{padding:10px 0}.tg-i li:first-child{padding-top:0}.tg-i li+li{border-top:1px solid var(--line)}
+.tg-i p{line-height:1.5}.tg-i div{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:13.5px}
+.tg-i button{background:none;border:0;color:var(--red);font-weight:600;font-size:14px;min-height:44px;padding:0 4px;cursor:pointer}.tg-i button:hover{text-decoration:underline}
+.tg-t li+li{border-top:1px solid var(--line)}.tg-t summary{cursor:pointer;font-weight:600;line-height:1.4;padding:11px 0;min-height:44px}.tg-t summary:hover{color:var(--red)}.tg-t p{font-size:15px;line-height:1.55;margin-bottom:4px}.tg-t small{display:block;padding-bottom:12px}
+.band .meta{margin-bottom:8px}.band h2{margin-top:14px}
+.mk-h{font-size:22px;margin:40px 0 14px}
+.kpi span{padding-right:0}.kpi .kn{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13px;line-height:1.4;color:var(--mute);margin-top:4px}
+.kpi .ks{display:block;font-size:12.5px;color:var(--mute);margin-top:3px}
+.kpi{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start}.kpi .sp{width:100%;margin-top:auto;padding-top:6px;height:34px}
+.hm{grid-auto-flow:row}
+@media(min-width:900px){.tag{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(0,1fr)}body.kunde .tag{grid-template-columns:repeat(2,minmax(0,1fr))}.tg-s+.tg-s{border-top:0;border-left:1px solid var(--line)}}
+@media(min-width:1280px){.bento>.tag{grid-column:1/-1}.bento>.band{align-content:start}.band{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}}
+@media(max-width:700px){.tg-s{padding:18px 16px}.kpi{flex:0 0 46%}}
 </style>
 </head>
 <body>
@@ -577,9 +609,11 @@ input[type=range]{width:100%;accent-color:var(--red);height:28px;border:0;backgr
     <div>
       <div class="gruss" id="d-gruss"></div>
       <div class="meta" id="d-meta">Briefing wird geladen …</div>
+      <p class="alt nur-berater" id="d-alt" role="status" hidden></p>
       <h2 id="d-title">Tagesbriefing</h2>
       <p id="d-fazit" class="nur-berater"></p>
       <p id="d-kunde" class="nur-kunde"></p>
+      <button class="mehr" id="d-mehr" aria-expanded="false" hidden>Ganzes Fazit lesen</button>
       <div class="stimmung" id="d-stim" hidden></div>
     </div>
     <div class="side" id="d-side" hidden></div>
@@ -591,6 +625,24 @@ input[type=range]{width:100%;accent-color:var(--red);height:28px;border:0;backgr
     <div class="gl-leg"><span><i style="background:#3ddc84"></i>im Plus</span><span><i style="background:#ff6b6b"></i>im Minus</span><span>Ziehen zum Drehen · Punkt antippen für den Verlauf</span></div>
   </div>
   <div class="kpiwrap"><div class="kpis" id="d-kpis"></div><p class="kpinote" id="d-kpinote"></p></div>
+  <section class="tag" id="d-tag" aria-label="Für deinen Tag" hidden></section>
+  </div>
+  <div class="grid">
+    <div>
+      <div class="sect"><h3 style="margin:0">Die wichtigsten Entwicklungen</h3><a href="#nachrichten" class="small">Archiv →</a></div>
+      <div class="filt" id="d-filt" role="group" aria-label="Nach Thema filtern"></div>
+      <div id="d-items"></div>
+    </div>
+    <aside style="display:grid;gap:16px;align-content:start">
+      <div class="card" id="d-deka" hidden></div>
+      <div class="card"><h3>Nächste Termine</h3><div id="d-termine" class="small mute">Keine Termine hinterlegt.</div></div>
+      <div class="card nur-berater"><h3>Lernfortschritt</h3><div id="d-lern" class="small"></div></div>
+      <div class="card nur-berater"><h3>Frag den Assistenten</h3>
+        <form id="d-ask" class="row"><input id="d-q" style="flex:1;min-height:44px;padding:8px 12px" placeholder="z. B. Pflichtteil bei Schenkung"><button class="btn">Fragen</button></form></div>
+    </aside>
+  </div>
+  <h3 class="mk-h">Märkte im Detail</h3>
+  <div class="bento" id="bento-m">
   <div class="card" id="d-heat" hidden>
     <div class="sect" style="flex-wrap:wrap;margin-bottom:8px"><h3 style="margin:0">Heatmap der Indexwerte</h3><span class="small mute" id="hm-n"></span></div>
     <div class="hm-k"><div class="seg" id="hm-x" role="group" aria-label="Index"></div><div class="hm-s" id="hm-o" role="group" aria-label="Sortierung"><button data-s="chg" aria-pressed="true">Nach Veränderung</button><button data-s="az" aria-pressed="false">A–Z</button></div></div>
@@ -613,20 +665,6 @@ input[type=range]{width:100%;accent-color:var(--red);height:28px;border:0;backgr
     <div class="tfu" id="tfu-l"></div>
     <p class="small mute" id="tfu-s" style="margin:8px 0 0"></p>
   </div>
-  </div>
-  <div class="grid">
-    <div>
-      <div class="sect"><h3 style="margin:0">Die wichtigsten Entwicklungen</h3><a href="#nachrichten" class="small">Archiv →</a></div>
-      <div class="filt" id="d-filt" role="group" aria-label="Nach Thema filtern"></div>
-      <div id="d-items"></div>
-    </div>
-    <aside style="display:grid;gap:16px;align-content:start">
-      <div class="card" id="d-deka" hidden></div>
-      <div class="card"><h3>Nächste Termine</h3><div id="d-termine" class="small mute">Keine Termine hinterlegt.</div></div>
-      <div class="card nur-berater"><h3>Lernfortschritt</h3><div id="d-lern" class="small"></div></div>
-      <div class="card nur-berater"><h3>Frag den Assistenten</h3>
-        <form id="d-ask" class="row"><input id="d-q" style="flex:1;min-height:44px;padding:8px 12px" placeholder="z. B. Pflichtteil bei Schenkung"><button class="btn">Fragen</button></form></div>
-    </aside>
   </div>
 </section>
 
@@ -773,8 +811,8 @@ const quellen=a=>(a||[]).map(s=>url(s.url)?`<a href="${url(s.url)}">${esc(s.name
 
 /* Ansicht Berater/Kunde */
 let lens='berater';try{lens=localStorage.getItem('pbh-lens')||'berater'}catch(e){}
-function setLens(l){lens=l;document.body.classList.toggle('kunde',l==='kunde');$('#ls-b').setAttribute('aria-pressed',l!=='kunde');$('#ls-k').setAttribute('aria-pressed',l==='kunde');try{localStorage.setItem('pbh-lens',l)}catch(e){}}
-['#d-fazit','#d-kunde'].forEach(s=>$(s).addEventListener('click',e=>e.currentTarget.classList.toggle('auf')));
+function setLens(l){lens=l;document.body.classList.toggle('kunde',l==='kunde');$('#ls-b').setAttribute('aria-pressed',l!=='kunde');$('#ls-k').setAttribute('aria-pressed',l==='kunde');requestAnimationFrame(()=>fazitMehr());try{localStorage.setItem('pbh-lens',l)}catch(e){}}
+
 $('#ls-b').onclick=()=>setLens('berater');$('#ls-k').onclick=()=>setLens('kunde');setLens(lens);
 
 /* Themenbereiche */
@@ -849,29 +887,55 @@ function itemKurz(it){const q=quellen(it.quellen);
 const PRI=['KRITISCH','WICHTIG','INFORMATION'];
 function sortIt(a){return (a||[]).slice().sort((x,y)=>PRI.indexOf(x.prio)-PRI.indexOf(y.prio))}
 
+const tagVor=(d,n)=>{const x=new Date(d+'T12:00');x.setDate(x.getDate()-n);return x.toLocaleDateString('sv-SE')};
+function briefAlt(b){const h=heute();if(!b||!b.datum||b.datum>=h)return null;return {gestern:b.datum===tagVor(h,1),wann:b.datum===tagVor(h,1)?'gestern':'vom '+deDate(b.datum)}}
+function renderAlt(b){const a=briefAlt(b),el=$('#d-alt');if(!a){el.hidden=true;return}
+  const d=new Date(),min=d.getHours()*60+d.getMinutes(),st=markt&&markt.stand?new Date(markt.stand):null;
+  const kurs=st&&!isNaN(st)?' Die Kurse sind von '+(st.toDateString()===d.toDateString()?'heute, '+st.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+' Uhr.':st.toLocaleDateString('de-DE')+'.'):'';
+  el.hidden=false;el.textContent=(a.gestern&&min<465?'Das heutige Briefing kommt gegen 7:30 Uhr. Darunter steht der Stand von gestern.':'Für heute liegt kein Briefing vor. Der Text unten ist '+(a.gestern?'von gestern':a.wann)+'.')+kurs}
+function spalten(){const n=$('#d-kpis').children.length,w=innerWidth;if(w<901||!n){$('#d-kpis').style.removeProperty('grid-template-columns');return}
+  const max=w>=1280?8:5;let best=max;for(let c=max;c>=4;c--){if(n%c===0){best=c;break}if(c===4)best=[max,max-1,max-2].filter(x=>x>=4).sort((p,q)=>(q-(n%q||q)?-1:0)-(p-(n%p||p)?-1:0)||(n%q)-(n%p))[0]}
+  $('#d-kpis').style.gridTemplateColumns='repeat('+best+',minmax(0,1fr))'}
+let hmB=0;addEventListener('resize',()=>{spalten();if(Math.abs(innerWidth-hmB)>40){hmB=innerWidth;renderHeat()}});
+function renderTag(b){const el=$('#d-tag'),h=heute(),a=briefAlt(b);
+  const T=(b.termine||[]).filter(t=>t.datum>=h).sort((x,y)=>x.datum<y.datum?-1:1),hT=T.filter(t=>t.datum===h),nT=T.filter(t=>t.datum>h).slice(0,hT.length?1:2);
+  const teile=t=>String(t.text||'').split(/;\s*/).filter(Boolean);
+  const imp=sortIt(b.items).filter(i=>i.impuls).slice(0,3),rel=/\b(heute|morgen|übermorgen|gestern)\b/i,
+    tip=(b.tipps||[]).map(x=>{if(!a||!rel.test(x.titel+' '+x.text))return x;
+      /* Zeitangaben aus einem Briefing von gestern: „morgen“ ist jetzt „heute“; alles andere Relative wäre falsch und entfällt */
+      if(a.gestern&&!/\b(heute|übermorgen|gestern)\b/i.test(x.titel+' '+x.text)){const f=t=>String(t||'').replace(/\bmorgen\b/g,'heute');return Object.assign({},x,{titel:f(x.titel),text:f(x.text)})}
+      return null}).filter(Boolean).slice(0,3);
+  if(!T.length&&!imp.length&&!tip.length){el.hidden=true;return}el.hidden=false;
+  const her=a?`<small>Briefing ${esc(a.gestern?'von gestern':a.wann)}</small>`:'';
+  el.innerHTML=`<div class="tg-s"><h3>Heute im Kalender</h3>${hT.length?`<ul class="tg-l">${hT.flatMap(teile).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<p class="mute">Für heute ist kein Termin hinterlegt.</p>'}${nT.map(t=>`<div class="tg-n"><b>${esc(new Date(t.datum+'T12:00').toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'}))}</b>${teile(t).slice(0,3).map(x=>`<span>${esc(x)}</span>`).join('')}</div>`).join('')}</div>
+  ${imp.length?`<div class="tg-s nur-berater"><h3>Damit ins Gespräch kommen${her}</h3><ul class="tg-i">${imp.map((x,i)=>`<li><p>${esc(x.impuls)}</p><div><span class="mute">${esc((KATS[katIdx(x.kategorie)]||{}).s||x.kategorie||'')}</span><button data-c="${i}">Kopieren</button></div></li>`).join('')}</ul></div>`:''}
+  ${tip.length?`<div class="tg-s"><h3>Fristen und Hinweise${her}</h3><ul class="tg-t">${tip.map(x=>`<li><details><summary>${esc(x.titel)}</summary><p>${esc(x.text)}</p>${x.basis?`<small class="mute">${esc(x.basis)}</small>`:''}</details></li>`).join('')}</ul></div>`:''}`;
+  el.querySelectorAll('[data-c]').forEach(k=>k.onclick=async()=>{try{await navigator.clipboard.writeText(imp[+k.dataset.c].impuls);k.textContent='Kopiert'}catch(e){k.textContent='Nicht möglich'}setTimeout(()=>k.textContent='Kopieren',1800)})}
+function fazitMehr(){const k=$('#d-mehr'),p=document.body.classList.contains('kunde')?$('#d-kunde'):$('#d-fazit');const auf=p.classList.contains('auf');k.hidden=!auf&&p.scrollHeight<=p.clientHeight+2;k.textContent=auf?'Weniger zeigen':'Ganzes Fazit lesen';k.setAttribute('aria-expanded',String(auf))}
+$('#d-mehr').onclick=()=>{['#d-fazit','#d-kunde'].forEach(x=>$(x).classList.toggle('auf'));fazitMehr()};addEventListener('resize',fazitMehr);
 function renderDashboard(){
   const b=briefings[0];
   if(!b){$('#d-meta').textContent='Noch kein Briefing vorhanden';$('#d-title').textContent='Willkommen bei Orbit';$('#d-fazit').textContent='Sobald das erste Briefing gespeichert ist, erscheinen hier Fazit, Marktkacheln und Meldungen.';$('#d-kunde').textContent=$('#d-fazit').textContent;$('#d-items').innerHTML='';return}
   $('#d-meta').textContent=(TYP[b.typ]||'Briefing')+' · '+deDate(b.datum)+(b.lesezeit?' · '+b.lesezeit+' Min. Lesezeit':'')+(b.aktualisiert?' · aktualisiert '+b.aktualisiert:'');
-  renderTF();renderMU();renderHeat();globus.render();$('.bento').classList.toggle('ohne-tf',$('#d-tfu').hidden);setTimeout(einblenden,50);
+  renderTF();renderMU();renderHeat();globus.render();$('#bento-m').classList.toggle('ohne-tf',$('#d-tfu').hidden);setTimeout(einblenden,50);
   $('#d-title').textContent=b.titel||'Tagesbriefing';
   $('#d-fazit').textContent=b.fazit||'';
-  $('#d-kunde').textContent=b.kunde||b.fazit||'';
+  $('#d-kunde').textContent=b.kunde||b.fazit||'';renderAlt(b);renderTag(b);requestAnimationFrame(fazitMehr);
   const kern=(b.kernpunkte||[]);const side=$('#d-side');
-  if(kern.length){side.hidden=false;side.innerHTML='<b>Drei Dinge, die man heute wissen sollte</b><ul>'+kern.map(k=>`<li>${esc(k)}</li>`).join('')+'</ul>'}else side.hidden=true;
+  if(kern.length){side.hidden=false;side.innerHTML='<b>'+(briefAlt(b)?'Kurz gefasst':'Drei Dinge für heute')+'</b><ul>'+kern.map(k=>`<li>${esc(k)}</li>`).join('')+'</ul>'}else side.hidden=true;
   const m=b.markt||[];
   const MW=markt&&markt.werte||{};const live=r=>{const w=MW[idVon(r.kurs||r.name)];return w&&w.datum&&(!b.datum||w.datum>=b.datum)?w:null};let nLive=0;
   $('#d-kpis').innerHTML=m.map((r,i)=>{if(!r.wert&&!r.aenderung)return'';const mw=MW[idVon(r.kurs||r.name)];const lw=live(r);
     if(/tagesverlauf/i.test(r.name)&&lw)return'';
     const a=lw?chgTxt(lw):String(r.aenderung||'');const c=lw?(lw.gruppe==='Zinsen'?(lw.wert>lw.vortag?'up':lw.wert<lw.vortag?'down':''):kl(lw.aenderung)):/^[−-]/.test(a)?'down':/^\+/.test(a)?'up':'';const has=(r.schlagzeilen||[]).length||r.einfach;if(lw)nLive++;
-    return `<button class="kpi k-${c}" data-m="${i}" aria-label="${esc(r.name)}: Hintergründe anzeigen">${has?'<i class="dot" aria-hidden="true"></i>':''}<span>${esc(r.name.replace(/ \(Tagesverlauf\)$/i,''))}</span><b>${esc(lw?wertTxt(lw):r.wert||'–')}</b>${a?`<em class="${c}">${esc(a)}</em>`:''}${mw&&mw.spark?`<i class="sp">${spark(mw.spark)}</i>`:''}</button>`}).join('');
-  const st=markt&&markt.stand?new Date(markt.stand):null;
+    return `<button class="kpi k-${c}" data-m="${i}" aria-label="${esc(r.name)}: Hintergründe anzeigen"><span>${esc(r.name.replace(/ \(Tagesverlauf\)$/i,''))}</span><b>${esc(lw?wertTxt(lw):r.wert||'–')}</b>${a?(/^[+−±-]?\s?\d[\d.,]*\s*(%|Pp\.)/.test(a)?`<em class="${c}">${esc(a)}</em>`:`<small class="kn">${esc(a)}</small>`):''}${!lw&&briefAlt(b)?`<small class="ks">Stand ${esc(deDate(b.datum).slice(0,6))}</small>`:''}${mw&&mw.spark?`<i class="sp">${spark(mw.spark)}</i>`:''}</button>`}).join('');
+  spalten();const st=markt&&markt.stand?new Date(markt.stand):null;
   $('#d-kpinote').textContent=(nLive&&st&&!isNaN(st)?'Kurse: Stand '+st.toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+' Uhr, alle 15 Minuten aktualisiert (Yahoo Finance). ':m[0]&&m[0].stand?'Stand: '+m[0].stand+'. ':'')+(m.length?'Kachel antippen für Schlagzeilen und Erklärung.':'');
   $('#d-items').innerHTML=sortIt(b.items).map(itemKurz).join('');renderFilt();renderExtras();
   const dk=b.deka,el=$('#d-deka');
   const dm=(dk&&dk.meldungen)||[];
   if(dk&&dk.text){el.hidden=false;el.innerHTML=`<h3 style="color:var(--deka)">Deka-Hausmeinung</h3><p class="nur-berater clamp">${esc(dk.text)}</p><p class="nur-kunde clamp">${esc(dk.kunde||dk.text)}</p>${dm.length?`<ul class="dkk">${dm.slice(0,3).map(n=>`<li><small>${esc(deDate(n.datum))}</small>${url(n.url)?`<a href="${url(n.url)}">${esc(n.titel)}</a>`:esc(n.titel)}</li>`).join('')}</ul>`:''}<details class="auf"><summary>Mehr zur Deka</summary><p style="margin:8px 0">${esc(dk.text)}</p><p class="small mute" style="margin:0 0 8px">${esc(dk.stand||'')}${(dk.quellen||[]).length?' · '+quellen(dk.quellen):''}</p>${dm.length?`<ul class="dkn">${dm.map(n=>`<li><small>${esc(deDate(n.datum))}${n.quelle?' · '+esc(n.quelle):''}</small>${url(n.url)?`<a href="${url(n.url)}">${esc(n.titel)}</a>`:esc(n.titel)}${n.text?`<br><span class="mute">${esc(n.text)}</span>`:''}</li>`).join('')}</ul>`:''}</details>`}else el.hidden=true;
-  $('#d-termine').innerHTML=(b.termine&&b.termine.length)?'<div class="scroll"><table class="tk"><tbody>'+b.termine.slice(0,4).map(t=>`<tr><td class="n">${esc(deDate(t.datum))}</td><td><span title="${esc(t.text)}">${esc(t.text)}</span></td></tr>`).join('')+'</tbody></table></div>':'Keine Termine hinterlegt.';
+  $('#d-termine').innerHTML=(b.termine&&b.termine.length)?'<div class="scroll"><table class="tk"><tbody>'+b.termine.filter(t=>t.datum>heute()).slice(0,5).map(t=>`<tr><td class="n">${esc(deDate(t.datum))}</td><td><span title="${esc(t.text)}">${esc(t.text)}</span></td></tr>`).join('')+'</tbody></table></div>':'Keine Termine hinterlegt.';
 }
 /* Tops und Flops */
 const tfRow=x=>{const a=String(x.aenderung||'');const c=/^[−-]/.test(a)?'down':/^\+/.test(a)?'up':'';return `<li><div class="r"><span>${esc(x.name)}</span><em class="${c}">${esc(a)}</em></div>${x.grund?`<p>${esc(x.grund)}</p>`:''}</li>`};
@@ -936,7 +1000,8 @@ function einblenden(){return;document.querySelectorAll('#v-dashboard .card,#v-da
 /* Marktübersicht */
 let markt=null,muG='Wichtigste';const histCache={};
 const WICHTIG=['DAX','MDax','TecDAX','SDAX','Euro_Stoxx_50','Stoxx_600','Dow_Jones','SundP_500','Nasdaq_100','MSCI_World','Nikkei_225','EUR_USD','Gold_EUR','Brent','Bitcoin'];
-function idVon(n){if(!n)return null;const k=kurse[n];if(k&&k._id)return k._id;const W=(markt&&markt.werte)||{};if(W[n])return n;const z=norm(n);return Object.keys(W).find(id=>norm(W[id].name)===z||norm(id)===z)||(k?null:null)}
+const ALIAS={goldusdjeunze:'Gold_USD',gold:'Gold_USD',brentusdjebarrel:'Brent',brent:'Brent',eurusd:'EUR_USD',ustreasury10j:'US_10J'};
+function idVon(n){if(!n)return null;const al=ALIAS[norm(n)];if(al&&markt&&markt.werte&&markt.werte[al])return al;const k=kurse[n];if(k&&k._id)return k._id;const W=(markt&&markt.werte)||{};if(W[n])return n;const z=norm(n);return Object.keys(W).find(id=>norm(W[id].name)===z||norm(id)===z)||(k?null:null)}
 const zeitTxt=w=>{const z=w.zeit?new Date(w.zeit):null;if(z&&!isNaN(z)&&z.toDateString()===new Date().toDateString())return z.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+' Uhr';return deDate(w.datum)};
 const wertTxt=w=>nf(w.wert,w.dezimalen??2)+(w.einheit==='%'?' %':w.einheit?' '+w.einheit:'');
 const chgTxt=w=>w.gruppe==='Zinsen'?((w.wert-w.vortag)>=0?'+':'−')+nf(Math.abs(w.wert-w.vortag),2)+' Pp.':pct(w.aenderung);
@@ -1368,16 +1433,17 @@ const globus=(()=>{const box=$('#gl-box'),c=$('#gl-c'),x=c.getContext('2d'),tip=
 /* Heatmap der Indexmitglieder */
 let hmIx=null,hmSort='chg',hmAlle=false;
 function hmFarbe(a){const t=Math.min(1,Math.abs(a)/3),p=Math.round(12+t*88);return {b:'color-mix(in oklab,'+(a>=0?'var(--up)':'var(--down)')+' '+(Math.abs(a)<.005?0:p)+'%,var(--hm0))',f:p>48?'#fff':'var(--ink)'}}
-function renderHeat(){const box=$('#d-heat'),L=((markt&&markt.topflop)||[]).filter(t=>t.alle&&t.alle.length);const bento=$('.bento');
+function renderHeat(){const box=$('#d-heat'),L=((markt&&markt.topflop)||[]).filter(t=>t.alle&&t.alle.length);const bento=$('#bento-m');
   if(!L.length){box.hidden=true;bento.classList.add('ohne-heat');return}box.hidden=false;bento.classList.remove('ohne-heat');
   if(!L.find(t=>t.index===hmIx))hmIx=L[0].index;const t=L.find(x=>x.index===hmIx);
   $('#hm-x').innerHTML=L.map(x=>'<button data-i="'+esc(x.index)+'" aria-pressed="'+(x.index===hmIx)+'">'+esc(x.index)+'</button>').join('');
   document.querySelectorAll('#hm-o button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.s===hmSort)));
   const heute=t.datum===new Date().toLocaleDateString('sv-SE');$('#hm-n').textContent=(heute?'Heute, laufend':'Schluss '+deDate(t.datum))+' · '+t.alle.length+' Werte';
   let a=t.alle.slice();if(hmSort==='az')a.sort((p,q)=>p.n.localeCompare(q.n,'de'));else a.sort((p,q)=>q.a-p.a);
-  const gr=new Set(hmSort==='chg'?[a[0],a[a.length-1]]:[]);let mehr='';
+  let mehr='';
   if(!hmAlle&&a.length>24&&matchMedia('(max-width:700px)').matches){const n=a.length;a=hmSort==='chg'?[...a.slice(0,9),...a.slice(-9)]:a.slice(0,18);mehr='<button class="hm-mehr" id="hm-m">Alle '+n+' Werte zeigen</button>'}
-  $('#hm-l').innerHTML=a.map((z,i)=>{const f=hmFarbe(z.a);return '<button class="hm-t'+(gr.has(z)?' gross':'')+'" data-n="'+esc(z.n)+'" style="--hmb:'+f.b+';--hmf:'+f.f+'" title="'+esc(z.n)+': '+esc(pct(z.a))+'"><span>'+esc(z.n)+'</span><b>'+esc(pct(z.a))+'</b></button>'}).join('')+mehr;
+  const hc=Math.max(3,Math.floor((($('#hm-l').clientWidth||900)+6)/116)),rest=(hc-a.length%hc)%hc,sp0=1+Math.ceil(rest/2),sp1=1+Math.floor(rest/2);$('#hm-l').style.gridTemplateColumns='repeat('+hc+',minmax(0,1fr))';
+  $('#hm-l').innerHTML=a.map((z,i)=>{const f=hmFarbe(z.a),sp=i===0?sp0:i===a.length-1?sp1:1;return '<button class="hm-t" data-n="'+esc(z.n)+'" style="grid-column:span '+sp+';--hmb:'+f.b+';--hmf:'+f.f+'" title="'+esc(z.n)+': '+esc(pct(z.a))+'"><span>'+esc(z.n)+'</span><b>'+esc(pct(z.a))+'</b></button>'}).join('')+mehr;
   const s=t.alle.filter(z=>z.a>0).length,f=t.alle.filter(z=>z.a<0).length,n=t.alle.length,avg=t.alle.reduce((p,z)=>p+z.a,0)/n;
   $('#hm-i').innerHTML='<span><b style="color:var(--up)">'+s+'</b> steigen · <b style="color:var(--down)">'+f+'</b> fallen · Ø '+esc(pct(Math.round(avg*100)/100))+'</span><span class="br" aria-hidden="true"><i style="width:'+(s/n*100)+'%;background:var(--up)"></i><i style="flex:1"></i><i style="width:'+(f/n*100)+'%;background:var(--down)"></i></span><span class="hm-skala">−3 %<i></i>+3 %</span>'}
 $('#hm-x').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b){hmIx=b.dataset.i;hmAlle=false;renderHeat()}});
@@ -1387,7 +1453,7 @@ $('#hm-l').addEventListener('click',e=>{if(e.target.closest('#hm-m')){hmAlle=tru
   const br=((briefings[0]||{}).topflop||[]).find(x=>norm(x.index)===norm(t.index))||{};const gr=[...(br.tops||[]),...(br.flops||[])].find(x=>norm(x.name)===norm(z.n)||norm(z.n).startsWith(norm(x.name))||norm(x.name).startsWith(norm(z.n)));
   $('#mk-in').innerHTML='<button class="x" id="mk-x" aria-label="Schließen">×</button><div class="small mute">'+esc(t.index)+' · '+(t.datum===new Date().toLocaleDateString('sv-SE')?'heute, laufend':'Schluss '+esc(deDate(t.datum)))+'</div><div class="big">'+esc(z.n)+' <span class="'+kl(z.a)+'" style="font-size:.55em">'+esc(pct(z.a))+'</span></div>'
     +'<div class="kv"><span class="mute">Kurs</span><b>'+esc(nf(z.k,2))+'</b><span class="mute">Rang im Index</span><b>'+rang+' von '+t.alle.length+'</b></div>'
-    +(gr&&gr.grund?'<div class="lead"><b>Grund laut Briefing</b>'+esc(gr.grund)+'</div>':'<p class="small mute">Für diesen Wert nennt das heutige Briefing keinen Grund.</p>')
+    +(gr&&gr.grund?'<div class="lead"><b>Grund laut Briefing</b>'+esc(gr.grund)+'</div>':'<p class="small mute">Für diesen Wert nennt das Briefing keinen Grund.</p>')
     +(t.id?'<button class="btn ghost" id="hm-ch">Verlauf des '+esc(t.index)+' anzeigen</button>':'');
   const d=$('#mk');if(!d.open){try{d.showModal()}catch(err){d.setAttribute('open','')}}$('#mk-x').onclick=()=>d.close();if($('#hm-ch'))$('#hm-ch').onclick=()=>zeigeWert(t.id)});
 
