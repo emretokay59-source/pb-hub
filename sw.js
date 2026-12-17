@@ -1,6 +1,6 @@
 /* Service Worker von Orbit (Private Banking): Offline-Betrieb und schnelle Starts.
    Bei jeder Änderung an index.html o. Ä. VERSION erhöhen. */
-const VERSION = 'pbh-2026-12-17-1';
+const VERSION = 'pbh-2026-12-17-2';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'icon.svg'];
 
 self.addEventListener('install', e => {
@@ -51,6 +51,7 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin === location.origin) {
+    if (url.pathname.includes('/akademie/')) return; // eigener Bereich, immer direkt aus dem Netz
     if (url.pathname.includes('/data/')) return e.respondWith(daten(req));
     if (req.mode === 'navigate') return e.respondWith(seite(req));
     return e.respondWith(zuerstCache(req, VERSION));
