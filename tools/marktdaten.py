@@ -201,22 +201,32 @@ def schreibe(pfad, obj):
 
 
 def verlauf(pfad, pts):
-    """Im Schnelllauf die neuen Punkte in den gespeicherten Verlauf einfügen."""
-    if not SCHNELL:
-        return pts
+    """Neue Punkte mit dem gespeicherten Verlauf zusammenführen.
+
+    Im Schnelllauf kommt der ältere Teil aus dem Verlauf. In jedem Lauf bleiben
+    gespeicherte Punkte erhalten, die jünger sind als die gelieferten: Yahoo
+    liefert gelegentlich einen veralteten Datensatz ohne den letzten Handelstag,
+    und der Kurs darf dadurch nicht auf den Vortag zurückspringen.
+    """
     try:
         alt = json.load(open(pfad, encoding='utf-8')).get('punkte') or []
     except Exception:
-        return pts
-    ab = pts[0][0]
-    return [(d, c) for d, c in alt if d < ab] + list(pts)
+        return pts, False
+    ab, bis = pts[0][0], pts[-1][0]
+    neuer = [(d, c) for d, c in alt if d > bis]
+    vorn = [(d, c) for d, c in alt if d < ab] if SCHNELL else []
+    return vorn + list(pts) + neuer, bool(neuer)
 
 
 def main():
     os.makedirs(HIST, exist_ok=True)
     heute = dt.date.today().isoformat()
-    werte, fehler = {}, []
+    werte, fehler, veraltet = {}, [], []
     reihen = {}
+    try:
+        vorher = json.load(open(os.path.join(DATA, 'markt.json'), encoding='utf-8')).get('werte') or {}
+    except Exception:
+        vorher = {}
     yahoo_anmelden()
     alle = viele([w[2] for w in WERTE], '1mo' if SCHNELL else '10y')
     for wid, name, sym, gruppe, dez, einheit in WERTE:
@@ -225,7 +235,9 @@ def main():
             fehler.append(name)
             continue
         alt = os.path.join(HIST, wid + '.json')
-        pts = verlauf(alt, pts)
+        pts, behalten = verlauf(alt, pts)
+        if behalten:
+            veraltet.append(name)
         reihen[wid] = pts
         schreibe(alt, {'id': wid, 'name': name, 'symbol': sym, 'quelle': 'Tagesschlusskurse, Yahoo Finance',
                        'dezimalen': dez, 'einheit': einheit, 'stand': pts[-1][0],
@@ -235,14 +247,19 @@ def main():
                       'wert': rund(c1, dez), 'vortag': rund(c0, dez), 'datum': d1,
                       'aenderung': round((c1 / c0 - 1) * 100, 2),
                       'spark': [rund(c, dez) for _, c in pts[-23:]]}
-        if ZEIT.get(sym):
+        if behalten:
+            # gelieferter Datensatz war älter: Zeitpunkt des behaltenen Kurses übernehmen
+            v = vorher.get(wid) or {}
+            if v.get('datum') == d1 and v.get('zeit'):
+                werte[wid]['zeit'] = v['zeit']
+        elif ZEIT.get(sym):
             werte[wid]['zeit'] = ZEIT[sym]
     # Gold in Euro aus Gold (USD) und EUR/USD
     if 'Gold_USD' in reihen and 'EUR_USD' in reihen:
         fx = dict(reihen['EUR_USD'])
         pts = [(d, c / fx[d]) for d, c in reihen['Gold_USD'] if d in fx and fx[d] > 0]
         if SCHNELL and pts:
-            pts = verlauf(os.path.join(HIST, 'Gold_EUR.json'), pts[-23:])
+            pts, _ = verlauf(os.path.join(HIST, 'Gold_EUR.json'), pts[-23:])
         if len(pts) > 1:
             schreibe(os.path.join(HIST, 'Gold_EUR.json'), {'id': 'Gold_EUR', 'name': 'Gold (EUR)', 'symbol': 'GC=F / EURUSD=X',
                      'quelle': 'Gold-Future in USD umgerechnet mit EUR/USD, Yahoo Finance', 'dezimalen': 2, 'einheit': '€',
@@ -285,6 +302,8 @@ def main():
                         'alle': [{'n': z['name'], 'k': z['kurs'], 'a': z['aenderung']} for z in zeilen]})
 
     print('::notice title=Marktdaten::' + json.dumps({'werte': len(werte), 'topflop': len(topflop), 'fehlend': fehler, 'crumb': bool(_crumb['v']), 'sekunden': int(time.time() - START), 'modus': 'schnell' if SCHNELL else 'voll', **STAT}, ensure_ascii=False))
+    if veraltet:
+        print('::warning title=Veraltete Kurse::Yahoo lieferte ältere Daten als gespeichert, letzter Stand behalten: ' + ', '.join(veraltet))
     for ix in topflop:
         if ix['anzahl'] < ix['mitglieder'] * 0.9:
             print(f"::warning title=Tops/Flops {ix['index']}::nur {ix['anzahl']} von {ix['mitglieder']} Werten; ohne Daten: {' '.join(ix['ohne_daten'])}")
