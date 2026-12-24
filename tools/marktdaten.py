@@ -215,7 +215,14 @@ def verlauf(pfad, pts):
     ab, bis = pts[0][0], pts[-1][0]
     neuer = [(d, c) for d, c in alt if d > bis]
     vorn = [(d, c) for d, c in alt if d < ab] if SCHNELL else []
-    return vorn + list(pts) + neuer, bool(neuer)
+    # Lücken der letzten Tage schließen: fehlt im gelieferten Datensatz ein
+    # gespeicherter Handelstag, wäre sonst der Vortageskurs (und damit die
+    # Tagesveränderung) falsch.
+    da = {d for d, _ in pts}
+    grenze = (dt.date.fromisoformat(bis) - dt.timedelta(days=10)).isoformat()
+    luecken = [(d, c) for d, c in alt if ab <= d <= bis and d >= grenze and d not in da]
+    mitte = sorted(list(pts) + luecken) if luecken else list(pts)
+    return vorn + mitte + neuer, bool(neuer)
 
 
 def main():
